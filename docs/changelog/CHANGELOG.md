@@ -1,5 +1,24 @@
 # Changelog — iSurvey
 
+## Chưa phát hành (sau 1.8.26)
+
+Chưa bump. Gói UPD trên máy chủ vẫn là 1.8.26.
+
+### Tuyến và cọc
+
+- **XOACOC**: hỏi `[Chon/Tatca] <Chon>`. Chon: chọn từng gạch hoặc chữ cọc trên bình đồ, hoặc đường dóng cọc trên MCD; Enter để xong. Tatca: xóa toàn bộ cọc của một tuyến. Palette có hai mục «Xóa một cọc...» (chọn từng cọc) và «Xóa hết cọc» (Tatca). Đã bỏ `XOACOC1` và `ISURVEY_ROUTE_CLEAR_STATIONS`.
+- **THEMCOC**: tên lệnh dài đổi thành `ISURVEY_STATION_ADD`. Thêm một cọc trên bình đồ gần tim, hoặc trên khung MCD.
+- **Đổi tuyến**: cọc thêm tay được chiếu lại lên tuyến mới; cọc lệch quá 5 m thì bỏ. Cọc bị xóa bằng Delete hoặc ERASE được gỡ khỏi danh sách tuyến và MCD vẽ lại.
+- **MCD**: đường dóng cọc ghi nhận theo lý trình; thêm hoặc xóa cọc thì MCD của tuyến đó vẽ lại.
+
+### Đặt tên lệnh
+
+- Một hành động một lệnh. Không đánh số (`XOACOC1`) hay hậu tố (`_ONE`, `_ALL`). Khác nhau về cách làm thì dùng tùy chọn trong lệnh.
+
+### Chưa kiểm thử đủ
+
+- Chọn cọc trên MCD và phím Delete chưa thử trên Civil 3D.
+
 ## 1.8.26 — 2026-11-20
 
 Đã phát hành 2026-11-20 (`publish-release.ps1`).

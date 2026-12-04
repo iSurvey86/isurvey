@@ -5,6 +5,51 @@
 
 ---
 
+## 2026-12-04 — Tuyến/cọc: đổi tên XOACOC, đồng bộ đổi tuyến, ghi nhớ việc sau (sau 1.8.26, chưa bump)
+
+**Máy / ngữ cảnh:** Cursor — máy văn phòng, Civil 3D 2026. Cuối phiên đầy đủ. **Không bump.** Gói UPD đang 1.8.26; thay đổi ghi là «sau 1.8.26».
+
+### Đã làm trong phiên
+
+- **Tuyến–cọc–MCD (giai đoạn 1–2):** đổi tuyến giữ cọc thủ công, cập nhật MCD, chữ G đúng. Thêm/xóa cọc trên bình đồ và trên MCD đã có mã.
+- **Đổi tên lệnh cọc:** `XOACOC` (hỏi `[Chon/Tatca]`, Tatca = xóa hết cọc của tuyến; tên dài `ISURVEY_STATION_REMOVE`). Đã bỏ `XOACOC1` và `ISURVEY_ROUTE_CLEAR_STATIONS`. `THEMCOC` giữ tên, tên dài `ISURVEY_STATION_ADD`. Palette gọi đúng chế độ Pick / ClearAll.
+- **Đã thử trên Civil 3D 2026 (bản sao test, không lưu):** `XOACOC` hiện hộp Chon/Tatca; Enter vào chọn cọc; Enter thoát báo «Đã hủy xóa cọc»; `Tatca` chọn tuyến rồi báo «Đã xóa 160 cọc của Tuyến 1»; `THEMCOC` vào lời nhắc thêm cọc.
+
+### Việc để sau (theo thứ tự)
+
+1. **Kiểm thử thao tác thật trên Civil (giai đoạn 1–2):** chọn một cọc để xóa; thêm cọc bằng cách pick trên MCD; xóa bằng phím Delete; cọc thủ công còn sau khi kéo tuyến. Chưa làm.
+2. **Vẽ đường đồng mức đầu ra từ TIN:** ADS có «Vẽ đường đồng mức» sau khi xây lưới. iSurvey chưa có; `GHISODM` chỉ gán cao độ cho đường đồng mức đầu vào. Xem `docs/nghien-cuu/ADSCivil-mat-cat-doc.md` mục 2.1 và 2.1.1.
+3. **Trắc ngang (ghi nhớ, chưa triển khai):** cần chốt ba việc trước khi viết:
+   - vẽ trên Model (kiểu VEMCD) hay trên tờ in (kiểu RAIKHUNG);
+   - bề rộng mỗi bên tim (mét) và bước lát ngang;
+   - mỗi tờ một mặt cắt hay nhiều mặt cắt.
+   Ước lượng: không nhanh, khoảng 3–5 phiên, tái dùng `TinElevationIndex` và `ProfileDrawService`. Thiếu phần lấy mẫu vuông góc tim.
+4. **Giai đoạn 3 MCD (đã hoãn):** kéo đường đất trên MCD để ghi Z ngược về tuyến. Chưa chốt: X khóa hay được dịch; Z ghi vào đâu khi lệch TIN; có đánh dấu cọc «Z sửa tay» không.
+
+### Sửa tài liệu cũ
+
+- Các dòng «VEMCD chưa có lệnh» trong các block cũ là sai: VEMCD có từ 1.8.16 (`ISURVEY_PROFILE_DRAW`, `VEMCD`).
+
+### File chính
+
+| Vai trò | Đường dẫn |
+|---|---|
+| Lệnh cọc | `src/Modules/Tuyen/RouteModule.cs`, `RouteContext.cs`, `RouteService.cs` |
+| Palette | `src/UI/Palette/PaletteCommands.cs`, `PaletteViewModel.cs` |
+| Đồng bộ đổi tuyến | `src/Modules/Tuyen/RouteDynamicUpdater.cs`, `src/Modules/Profile/*` |
+| Đăng ký lệnh | `deploy/iSurvey.bundle/PackageContents.xml` |
+| Nhật ký hoạt động | `src/Auth/ActivityPhrases.cs` |
+
+Lưu trữ ngày: [2026-12-04-tuyen-coc-mcd.md](./2026-12-04-tuyen-coc-mcd.md).
+
+### Câu mở phiên sau
+
+```text
+git pull, đọc handoff đầu. iSurvey đang 1.8.26, chưa bump. XOACOC hỏi Chon/Tatca, THEMCOC thêm cọc trên bình đồ hoặc MCD; đã thử hộp và Tatca trên Civil. Tiếp: thử chọn cọc MCD + Delete trên bản sao, hoặc giai đoạn 3 MCD, hoặc trắc ngang / đồng mức khi được yêu cầu.
+```
+
+---
+
 ## 2026-11-20 — Cuối phiên: UPD 1.8.22→1.8.26 + HDSD What's New / danh sách lệnh
 
 **Máy / ngữ cảnh:** Cursor — máy văn phòng, Civil 3D 2026. Cuối phiên đầy đủ. Latest phát hành **1.8.26**. HDSD trên repo **ksnpsc** (đã push).
@@ -478,7 +523,7 @@ git pull, đọc handoff đầu. iSurvey 1.8.17 đã phát hành. VEMCD vẽ m�
 - **THEMMOHINH**: thêm mục «Điểm/Block + chữ cao độ cạnh» (XY từ Point/Block, Z từ chữ số gần).
 - **XAYMOHINH**: có đường bao thì tam giác phải có ba đỉnh, tâm và giữa ba cạnh trong bao (không bắc cầu chỗ lõm).
 - **PHATSINHCOC**: chữ vuông góc tuyến; luôn cọc tại đỉnh; layer `isurvey_Coctuyen`.
-- **THIETLAPCOC** / **THEMCOC** / **XOACOC1** / **BANGCOC**: kiểu cọc, thêm/xóa một cọc, bảng danh sách.
+- **THIETLAPCOC** / **THEMCOC** / **XOACOC** / **BANGCOC**: kiểu cọc, thêm một cọc, xóa cọc (Chon/Tatca), bảng danh sách. Đã bỏ XOACOC1 và ISURVEY_ROUTE_CLEAR_STATIONS; quy tắc đặt tên: không số/hậu tố, khác biệt bằng keyword.
 - **BANGIS**: căn icon/chữ; icon tuyến `/\/`.
 - **MENUISURVEY**: nạp lại Ribbon. Không đổi `ModuleName` khi Civil khóa DLL (cần deps/runtimeconfig cùng tên).
 - Catalog Excel, README, changelog 1.8.16, kịch bản video (Chưa quay). Không quay, không đăng.

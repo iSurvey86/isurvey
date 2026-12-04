@@ -52,6 +52,12 @@ public sealed class ProfileRecord
 
     public List<string> EntityHandles { get; set; } = new();
 
+    /// <summary>Khung tọa độ từng dải MCD để đổi ngược (X, Y) ↔ (Lý trình, Z).</summary>
+    public List<ProfileStripInfo> Strips { get; set; } = new();
+
+    /// <summary>Ánh xạ đường dóng đứng trên MCD ↔ lý trình cọc để xóa/chọn cọc trực tiếp trên MCD.</summary>
+    public List<ProfileStationLineRef> StationLines { get; set; } = new();
+
     public string Summary()
     {
         var hv = "1/" + VerticalScale + "; 1/" + HorizontalScale;
@@ -101,7 +107,9 @@ public sealed class ProfileRecord
         ProfileDrawOptions options,
         double insertX,
         double insertY,
-        List<string> handles)
+        List<string> handles,
+        List<ProfileStripInfo>? strips = null,
+        List<ProfileStationLineRef>? stationLines = null)
     {
         var rows = new List<ProfileBandRow>();
         foreach (var row in options.Rows)
@@ -131,7 +139,35 @@ public sealed class ProfileRecord
             DrawCrossMark = options.DrawCrossMark,
             TemplateName = options.TemplateName,
             Rows = rows,
-            EntityHandles = handles
+            EntityHandles = handles,
+            Strips = strips ?? new List<ProfileStripInfo>(),
+            StationLines = stationLines ?? new List<ProfileStationLineRef>()
         };
     }
+}
+
+public sealed class ProfileStripInfo
+{
+    public double FromChainage { get; set; }
+
+    public double ToChainage { get; set; }
+
+    public double Datum { get; set; }
+
+    public double XProfile0 { get; set; }
+
+    public double XRight { get; set; }
+
+    public double YBandBottom { get; set; }
+
+    public double YDatum { get; set; }
+
+    public double YGroundMax { get; set; }
+}
+
+public sealed class ProfileStationLineRef
+{
+    public double Chainage { get; set; }
+
+    public string LineHandle { get; set; } = "";
 }

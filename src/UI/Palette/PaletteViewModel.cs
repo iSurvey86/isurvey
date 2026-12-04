@@ -95,7 +95,7 @@ internal sealed class PaletteViewModel : ObservableObject
         TreeNodes.Add(Points());
         TreeNodes.Add(Terrain(document));
         TreeNodes.Add(Route(document));
-        TreeNodes.Add(Profile());
+        TreeNodes.Add(Profile(document));
         LinkGuides(TreeNodes, connectUp: false);
     }
 
@@ -210,6 +210,9 @@ internal sealed class PaletteViewModel : ObservableObject
             "Route");
         node.Actions.Add(new NodeAction("Tạo tuyến...", PaletteCommands.Run("TAOTUYEN")));
         node.Actions.Add(new NodeAction("Thiết lập kiểu cọc...", PaletteCommands.Run("THIETLAPCOC")));
+        node.Actions.Add(new NodeAction(
+            RouteDynamicUpdater.IsEnabled ? "Tắt cập nhật động MCD" : "Bật cập nhật động MCD",
+            PaletteCommands.Run("ISURVEY_DYNAMIC_ROUTE")));
         foreach (var route in routes)
         {
             var child = new TreeNodeViewModel(route.Name, "", route.Summary(), "Route")
@@ -219,10 +222,10 @@ internal sealed class PaletteViewModel : ObservableObject
             child.Actions.Add(new NodeAction("Phát sinh cọc...", PaletteCommands.ForRoute("PHATSINHCOC", route.Id)));
             child.Actions.Add(new NodeAction("Danh sách cọc...", PaletteCommands.ForRoute("BANGCOC", route.Id)));
             child.Actions.Add(new NodeAction("Thêm một cọc...", PaletteCommands.ForRoute("THEMCOC", route.Id)));
-            child.Actions.Add(new NodeAction("Xóa một cọc...", PaletteCommands.ForRoute("XOACOC1", route.Id)));
+            child.Actions.Add(new NodeAction("Xóa một cọc...", PaletteCommands.ForStationRemove(route.Id, StationRemoveMode.Pick)));
             child.Actions.Add(new NodeAction("Thiết lập kiểu cọc...", PaletteCommands.Run("THIETLAPCOC")));
             child.Actions.Add(new NodeAction("Đảo đầu tuyến", PaletteCommands.ForRoute("DAODAUTUYEN", route.Id)));
-            child.Actions.Add(new NodeAction("Xóa hết cọc", PaletteCommands.ForRoute("XOACOC", route.Id)));
+            child.Actions.Add(new NodeAction("Xóa hết cọc", PaletteCommands.ForStationRemove(route.Id, StationRemoveMode.ClearAll)));
             var stations = route.Stations?.Count ?? 0;
             var withZ = 0;
             if (route.Stations is not null)
@@ -246,9 +249,9 @@ internal sealed class PaletteViewModel : ObservableObject
             };
             coc.Actions.Add(new NodeAction("Danh sách cọc...", PaletteCommands.ForRoute("BANGCOC", route.Id)));
             coc.Actions.Add(new NodeAction("Thêm một cọc...", PaletteCommands.ForRoute("THEMCOC", route.Id)));
-            coc.Actions.Add(new NodeAction("Xóa một cọc...", PaletteCommands.ForRoute("XOACOC1", route.Id)));
+            coc.Actions.Add(new NodeAction("Xóa một cọc...", PaletteCommands.ForStationRemove(route.Id, StationRemoveMode.Pick)));
             coc.Actions.Add(new NodeAction("Phát sinh cọc...", PaletteCommands.ForRoute("PHATSINHCOC", route.Id)));
-            coc.Actions.Add(new NodeAction("Xóa hết cọc", PaletteCommands.ForRoute("XOACOC", route.Id)));
+            coc.Actions.Add(new NodeAction("Xóa hết cọc", PaletteCommands.ForStationRemove(route.Id, StationRemoveMode.ClearAll)));
             child.Children.Add(coc);
             node.Children.Add(child);
         }
@@ -256,15 +259,14 @@ internal sealed class PaletteViewModel : ObservableObject
         return node;
     }
 
-    private static TreeNodeViewModel Profile()
+    private static TreeNodeViewModel Profile(Document? document)
     {
         List<iSurvey.Modules.Profile.ProfileRecord> profiles;
         try
         {
-            var doc = AcadApp.DocumentManager.MdiActiveDocument;
-            profiles = doc is null
+            profiles = document is null
                 ? new List<iSurvey.Modules.Profile.ProfileRecord>()
-                : iSurvey.Modules.Profile.ProfileStore.Load(doc.Database);
+                : iSurvey.Modules.Profile.ProfileStore.Load(document.Database);
         }
         catch
         {
@@ -279,6 +281,7 @@ internal sealed class PaletteViewModel : ObservableObject
                 : profiles.Count + " mặt cắt.",
             "Profile");
         node.Actions.Add(new NodeAction("Vẽ mặt cắt dọc...", PaletteCommands.Run("VEMCD")));
+        node.Actions.Add(new NodeAction("Rải khung mặt cắt...", PaletteCommands.Run("RAIMCD")));
         foreach (var profile in profiles)
         {
             var child = new TreeNodeViewModel(profile.Name, "", profile.Summary(), "Profile")
@@ -286,6 +289,7 @@ internal sealed class PaletteViewModel : ObservableObject
                 Tag = profile.Id
             };
             child.Actions.Add(new NodeAction("Vẽ mặt cắt dọc...", PaletteCommands.Run("VEMCD")));
+            child.Actions.Add(new NodeAction("Rải khung mặt cắt...", PaletteCommands.Run("RAIMCD")));
             node.Children.Add(child);
         }
 

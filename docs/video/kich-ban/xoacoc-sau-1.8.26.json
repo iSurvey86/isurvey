@@ -1,0 +1,7 @@
+{
+  "command": "XOACOC",
+  "title": "Xóa cọc (sau 1.8.26, chưa bump)",
+  "version": "sau 1.8.26",
+  "status": "Chưa quay",
+  "steps": ["XOACOC", "Chon: chọn gạch hoặc chữ cọc trên bình đồ hoặc MCD", "Enter để xong", "Tatca: xóa toàn bộ cọc của tuyến"]
+}

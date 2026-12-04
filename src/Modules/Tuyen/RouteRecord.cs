@@ -22,6 +22,9 @@ public sealed class RouteRecord
 
     public string Layer { get; set; } = "iSurvey_Tuyen";
 
+    /// <summary>Bước phát sinh cọc đều gần nhất (m), dùng cho cập nhật động khi kéo đỉnh tuyến.</summary>
+    public double StationStep { get; set; }
+
     public List<StationRecord> Stations { get; set; } = new();
 
     public string Summary()

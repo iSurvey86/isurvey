@@ -4,6 +4,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using AcadColor = Autodesk.AutoCAD.Colors.Color;
 using ColorMethod = Autodesk.AutoCAD.Colors.ColorMethod;
+using iSurvey.Modules.Profile;
 using iSurvey.Modules.Terrain;
 using iSurvey.UI;
 
@@ -171,7 +172,7 @@ public static class RouteService
                 return 0;
             }
 
-            EraseStationEntities(tr, doc.Database, route);
+            EraseStationEntities(tr, doc, route);
             EnsureApp(tr, doc.Database);
             EnsureLayer(tr, doc.Database, route.Layer);
             EnsureLayer(tr, doc.Database, StationLayer);
@@ -229,6 +230,7 @@ public static class RouteService
             }
         }
 
+        route.StationStep = step;
         route.Stations = stations;
         if (terrain is not null && string.IsNullOrWhiteSpace(route.TerrainId))
             route.TerrainId = terrain.Id;
@@ -237,13 +239,139 @@ public static class RouteService
         return stations.Count;
     }
 
+    /// <summary>
+    /// Tái phát sinh cọc im lặng (không dialog, không progress) khi polyline tim tuyến bị kéo/thêm/bớt đỉnh.
+    /// Xóa sạch cọc cũ và vẽ lại cọc mới bám khít polyline hiện hành.
+    /// </summary>
+    public static int RegenerateStationsSilent(
+        Autodesk.AutoCAD.ApplicationServices.Document doc,
+        RouteRecord route,
+        TinElevationIndex? elevIndex)
+    {
+        var step = ResolveDynamicStep(route);
+        if (step <= 1e-6)
+            return 0;
+
+        var missingZ = 0;
+        var manualStations = route.Stations?.Where(s => s.IsManual).ToList() ?? new List<StationRecord>();
+        var stations = new List<StationRecord>();
+        using (doc.LockDocument())
+        using (var tr = doc.Database.TransactionManager.StartTransaction())
+        {
+            var curve = OpenCurve(tr, doc.Database, route.PolylineHandle);
+            if (curve is null)
+            {
+                tr.Commit();
+                return 0;
+            }
+
+            var length = CurveLength(curve);
+            if (length <= 1e-6)
+            {
+                tr.Commit();
+                return 0;
+            }
+
+            var start = route.StartChainage;
+            var to = start + length;
+
+            EraseStationEntities(tr, doc, route);
+            EnsureApp(tr, doc.Database);
+            EnsureLayer(tr, doc.Database, route.Layer);
+            EnsureLayer(tr, doc.Database, StationLayer);
+            var space = (BlockTableRecord)tr.GetObject(doc.Database.CurrentSpaceId, OpenMode.ForWrite);
+            ResolveStationStyle(doc, curve, out var height, out var tick, out var textOffset);
+
+            for (var chain = start; chain <= to + 1e-6; chain += step)
+            {
+                var use = Math.Min(chain, to);
+                AddStation(tr, doc, space, curve, route, elevIndex, stations, use, start, length, height, tick, textOffset, ref missingZ, false);
+                if (Math.Abs(use - to) <= 1e-6)
+                    break;
+            }
+
+            if (stations.Count == 0 || Math.Abs(stations[stations.Count - 1].Chainage - to) > 1e-4)
+                AddStation(tr, doc, space, curve, route, elevIndex, stations, to, start, length, height, tick, textOffset, ref missingZ, false);
+
+            foreach (var alongCurve in VertexDistancesAlong(tr, curve))
+            {
+                var distance = route.Reversed ? length - alongCurve : alongCurve;
+                var chainage = start + distance;
+                if (chainage < start - 1e-6 || chainage > to + 1e-6)
+                    continue;
+                AddStation(tr, doc, space, curve, route, elevIndex, stations, chainage, start, length, height, tick, textOffset, ref missingZ, false);
+            }
+
+            // Giữ lại các cọc người dùng thêm thủ công: chiếu lại (X, Y) lên tim tuyến mới (ngưỡng 5 m).
+            foreach (var manual in manualStations)
+            {
+                try
+                {
+                    var oldPt = new Point3d(manual.X, manual.Y, 0);
+                    var on = curve.GetClosestPointTo(oldPt, false);
+                    var dx = on.X - oldPt.X;
+                    var dy = on.Y - oldPt.Y;
+                    if (dx * dx + dy * dy > 25.0) // > 5 m: tuyến đã kéo đi quá xa vị trí cọc cũ
+                        continue;
+                    var along = Math.Max(0, Math.Min(length, curve.GetDistAtPoint(on)));
+                    var distance = route.Reversed ? length - along : along;
+                    var chainage = start + distance;
+                    AddStation(tr, doc, space, curve, route, elevIndex, stations, chainage, start, length, height, tick, textOffset, ref missingZ, false, isManual: true);
+                }
+                catch
+                {
+                    // bỏ qua nếu không chiếu được
+                }
+            }
+
+            stations.Sort((a, b) => a.Chainage.CompareTo(b.Chainage));
+            tr.Commit();
+        }
+
+        route.StationStep = step;
+        route.Stations = stations;
+        RouteStore.Save(doc.Database, route);
+        return stations.Count;
+    }
+
+    /// <summary>Suy luận bước cọc đều từ RouteRecord cũ (khi file chưa lưu StationStep).</summary>
+    private static double ResolveDynamicStep(RouteRecord route)
+    {
+        if (route.StationStep > 1e-3)
+            return route.StationStep;
+
+        if (route.Stations is { Count: >= 3 })
+        {
+            var counts = new Dictionary<int, int>();
+            for (var i = 1; i < route.Stations.Count; i++)
+            {
+                var diff = route.Stations[i].Chainage - route.Stations[i - 1].Chainage;
+                if (diff < 1.0 || diff > 500.0)
+                    continue;
+                var rounded = (int)Math.Round(diff);
+                if (Math.Abs(diff - rounded) > 0.05)
+                    continue;
+                counts[rounded] = counts.TryGetValue(rounded, out var c) ? c + 1 : 1;
+            }
+
+            if (counts.Count > 0)
+            {
+                var best = counts.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key).First().Key;
+                if (best >= 1)
+                    return best;
+            }
+        }
+
+        return 20.0;
+    }
+
     public static int ClearStations(Autodesk.AutoCAD.ApplicationServices.Document doc, RouteRecord route)
     {
         var count = route.Stations?.Count ?? 0;
         using (doc.LockDocument())
         using (var tr = doc.Database.TransactionManager.StartTransaction())
         {
-            EraseStationEntities(tr, doc.Database, route);
+            EraseStationEntities(tr, doc, route);
             tr.Commit();
         }
 
@@ -286,7 +414,8 @@ public static class RouteService
             }
 
             var handle = entity.Handle.ToString();
-            foreach (var item in RouteStore.Load(doc.Database))
+            var routes = RouteStore.Load(doc.Database);
+            foreach (var item in routes)
             {
                 if (item.Stations is null)
                     continue;
@@ -302,6 +431,30 @@ public static class RouteService
 
                 if (station is not null)
                     break;
+            }
+
+            // Nếu không phải cọc trên bình đồ, kiểm tra đường dóng đứng trên MCD.
+            if (station is null)
+            {
+                foreach (var profile in ProfileStore.Load(doc.Database))
+                {
+                    if (profile.StationLines is null)
+                        continue;
+                    var hit = profile.StationLines.FirstOrDefault(
+                        s => string.Equals(s.LineHandle, handle, StringComparison.OrdinalIgnoreCase));
+                    if (hit is null)
+                        continue;
+                    route = routes.FirstOrDefault(
+                        r => string.Equals(r.Id, profile.RouteId, StringComparison.OrdinalIgnoreCase));
+                    if (route?.Stations is not null)
+                    {
+                        station = route.Stations.FirstOrDefault(
+                            st => Math.Abs(st.Chainage - hit.Chainage) <= 1e-3);
+                    }
+
+                    if (station is not null)
+                        break;
+                }
             }
 
             tr.Commit();
@@ -345,6 +498,7 @@ public static class RouteService
 
         route.Stations.RemoveAt(index);
         RouteStore.Save(doc.Database, route);
+        RouteDynamicUpdater.RedrawLinkedProfiles(doc, route);
         doc.Editor.Regen();
         return true;
     }
@@ -413,7 +567,8 @@ public static class RouteService
                 tick,
                 textOffset,
                 ref missingZ,
-                replaceNear);
+                replaceNear,
+                isManual: true);
             var chain = chainage;
             var added = route.Stations.Count > before
                 || route.Stations.Exists(item => Math.Abs(item.Chainage - chain) <= 1e-4);
@@ -427,6 +582,75 @@ public static class RouteService
             && string.IsNullOrWhiteSpace(route.TerrainId))
             route.TerrainId = terrainKeep.Id;
         RouteStore.Save(doc.Database, route);
+        RouteDynamicUpdater.RedrawLinkedProfiles(doc, route);
+        doc.Editor.Regen();
+        return true;
+    }
+
+    /// <summary>Thêm cọc tại một lý trình cụ thể (dùng khi pick trực tiếp trên khung MCD).</summary>
+    public static bool TryAddStationAtChainage(
+        Autodesk.AutoCAD.ApplicationServices.Document doc,
+        RouteRecord route,
+        double chainage,
+        bool replaceNear,
+        out int missingZ)
+    {
+        missingZ = 0;
+        route.Stations ??= new List<StationRecord>();
+        using (doc.LockDocument())
+        using (var tr = doc.Database.TransactionManager.StartTransaction())
+        {
+            var curve = OpenCurve(tr, doc.Database, route.PolylineHandle);
+            if (curve is null)
+            {
+                tr.Commit();
+                return false;
+            }
+
+            var length = CurveLength(curve);
+            var minChain = route.StartChainage;
+            var maxChain = route.StartChainage + length;
+            chainage = Math.Max(minChain, Math.Min(maxChain, chainage));
+
+            EnsureApp(tr, doc.Database);
+            EnsureLayer(tr, doc.Database, StationLayer);
+            var space = (BlockTableRecord)tr.GetObject(doc.Database.CurrentSpaceId, OpenMode.ForWrite);
+            ResolveStationStyle(doc, curve, out var height, out var tick, out var textOffset);
+            var terrain = ResolveTerrain(doc.Database, route);
+            TinElevationIndex? elevIndex = null;
+            if (terrain is not null)
+                elevIndex = TinElevationIndex.Build(TerrainService.LoadTinTriangles(doc, terrain));
+            var before = route.Stations.Count;
+            AddStation(
+                tr,
+                doc,
+                space,
+                curve,
+                route,
+                elevIndex,
+                route.Stations,
+                chainage,
+                route.StartChainage,
+                length,
+                height,
+                tick,
+                textOffset,
+                ref missingZ,
+                replaceNear,
+                isManual: true);
+            var added = route.Stations.Count > before
+                || route.Stations.Exists(item => Math.Abs(item.Chainage - chainage) <= 1e-4);
+            tr.Commit();
+            if (!added)
+                return false;
+        }
+
+        route.Stations.Sort((a, b) => a.Chainage.CompareTo(b.Chainage));
+        if (ResolveTerrain(doc.Database, route) is { } terrainKeep
+            && string.IsNullOrWhiteSpace(route.TerrainId))
+            route.TerrainId = terrainKeep.Id;
+        RouteStore.Save(doc.Database, route);
+        RouteDynamicUpdater.RedrawLinkedProfiles(doc, route);
         doc.Editor.Regen();
         return true;
     }
@@ -486,7 +710,8 @@ public static class RouteService
         double tick,
         double textOffset,
         ref int missingZ,
-        bool replaceExisting)
+        bool replaceExisting,
+        bool isManual = false)
     {
         for (var i = stations.Count - 1; i >= 0; i--)
         {
@@ -581,7 +806,8 @@ public static class RouteService
             Z = z,
             HasZ = hasZ,
             MarkerHandle = marker.Handle.ToString(),
-            LabelHandle = label.Handle.ToString()
+            LabelHandle = label.Handle.ToString(),
+            IsManual = isManual
         });
     }
 
@@ -679,14 +905,56 @@ public static class RouteService
         return tr.GetObject(id, OpenMode.ForRead) as Curve;
     }
 
-    private static void EraseStationEntities(Transaction tr, Database db, RouteRecord route)
+    /// <summary>
+    /// Xóa cọc của tuyến: trước theo handle đã lưu, sau đó quét lớp cọc và xóa mọi thực thể
+    /// mang thẻ XData của tuyến (bắt cọc mồ côi mà handle không còn trong bản ghi).
+    /// </summary>
+    private static void EraseStationEntities(Transaction tr, Autodesk.AutoCAD.ApplicationServices.Document doc, RouteRecord route)
     {
-        if (route.Stations is null)
-            return;
-        foreach (var station in route.Stations)
+        var db = doc.Database;
+        if (route.Stations is not null)
         {
-            EraseHandle(tr, db, station.MarkerHandle);
-            EraseHandle(tr, db, station.LabelHandle);
+            foreach (var station in route.Stations)
+            {
+                EraseHandle(tr, db, station.MarkerHandle);
+                EraseHandle(tr, db, station.LabelHandle);
+            }
+        }
+
+        EraseTaggedStations(tr, db, route.Id);
+    }
+
+    private static void EraseTaggedStations(Transaction tr, Database db, string routeId)
+    {
+        if (string.IsNullOrWhiteSpace(routeId))
+            return;
+        var tag = Clip(routeId);
+        var space = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForRead);
+        var toErase = new List<ObjectId>();
+        foreach (ObjectId id in space)
+        {
+            if (tr.GetObject(id, OpenMode.ForRead, true) is not Entity ent || ent.IsErased)
+                continue;
+            if (!string.Equals(ent.Layer, StationLayer, StringComparison.OrdinalIgnoreCase))
+                continue;
+            var xd = ent.GetXDataForApplication(AppName);
+            if (xd is null)
+                continue;
+            foreach (TypedValue tv in xd)
+            {
+                if (tv.TypeCode == (int)DxfCode.ExtendedDataAsciiString
+                    && string.Equals(tv.Value as string, tag, StringComparison.Ordinal))
+                {
+                    toErase.Add(id);
+                    break;
+                }
+            }
+        }
+
+        foreach (var id in toErase)
+        {
+            if (tr.GetObject(id, OpenMode.ForWrite, true) is Entity ent && !ent.IsErased)
+                ent.Erase();
         }
     }
 

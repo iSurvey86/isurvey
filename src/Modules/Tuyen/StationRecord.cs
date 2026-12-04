@@ -19,4 +19,7 @@ public sealed class StationRecord
     public string MarkerHandle { get; set; } = "";
 
     public string LabelHandle { get; set; } = "";
+
+    /// <summary>Cọc do người dùng thêm thủ công (giữ lại khi kéo đỉnh tuyến).</summary>
+    public bool IsManual { get; set; }
 }

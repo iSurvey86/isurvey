@@ -194,6 +194,8 @@ internal static class ProfileDrawService
             throw new InvalidOperationException("Không lập được đoạn mặt cắt.");
 
         var handles = new List<string>();
+        var strips = new List<ProfileStripInfo>();
+        var stationLines = new List<ProfileStationLineRef>();
         var origin = insert;
         using (doc.LockDocument())
         using (var tr = doc.TransactionManager.StartTransaction())
@@ -218,7 +220,7 @@ internal static class ProfileDrawService
                     tr, space, styleId,
                     slice, route,
                     options, rows, seg.Datum,
-                    origin, handles);
+                    origin, handles, strips, stationLines);
 
                 var phong = Exaggerate(options.HorizontalScale, options.VerticalScale);
                 var zTop = slice.Max(s => s.Z);
@@ -232,7 +234,7 @@ internal static class ProfileDrawService
 
         var id = string.IsNullOrWhiteSpace(existingId) ? Guid.NewGuid().ToString("N") : existingId!;
         var name = string.IsNullOrWhiteSpace(options.ProfileName) ? "MCD " + route.Name : options.ProfileName.Trim();
-        return ProfileRecord.FromDraw(id, name, route.Id, options, insert.X, insert.Y, handles);
+        return ProfileRecord.FromDraw(id, name, route.Id, options, insert.X, insert.Y, handles, strips, stationLines);
     }
 
     private static TerrainRecord? ResolveTerrain(Document doc, RouteRecord route)
@@ -269,7 +271,9 @@ internal static class ProfileDrawService
         IReadOnlyList<ProfileBandRow> rows,
         double datum,
         Point3d origin,
-        List<string> handles)
+        List<string> handles,
+        List<ProfileStripInfo> strips,
+        List<ProfileStationLineRef> stationLines)
     {
         var bandH = ProfileBandRow.TotalHeight(rows);
         var phong = Exaggerate(options.HorizontalScale, options.VerticalScale);
@@ -473,8 +477,29 @@ internal static class ProfileDrawService
             if (!samples[i].IsStation)
                 continue;
             var g = ground[i];
+            var beforeCount = handles.Count;
             AddLine(tr, space, iSurveyLayers.TdLuoi, 8, g.X, yDatum, g.X, g.Y, handles);
+            if (handles.Count > beforeCount)
+            {
+                stationLines.Add(new ProfileStationLineRef
+                {
+                    Chainage = samples[i].Chainage,
+                    LineHandle = handles[handles.Count - 1]
+                });
+            }
         }
+
+        strips.Add(new ProfileStripInfo
+        {
+            FromChainage = l0,
+            ToChainage = l1,
+            Datum = datum,
+            XProfile0 = xProfile0,
+            XRight = xRight,
+            YBandBottom = yCut,
+            YDatum = yDatum,
+            YGroundMax = yGroundMax
+        });
 
         if (ground.Count >= 2)
         {
@@ -718,10 +743,13 @@ internal static class ProfileDrawService
         var color = ResolveRowColor(row);
 
         var gaps = new List<(double Left, double Right, bool LeftTurn, double X, string Label)>();
+        // Số gờ G1, G2… tăng dần theo lý trình (chỉ đếm các điểm có góc rẽ).
+        var gNo = 0;
         for (var i = 0; i < stations.Count; i++)
         {
             if (!TryDeflection(stations, i, out var left, out _, out var dms))
                 continue;
+            gNo++;
             var x = xSplit + (stations[i].Chainage - l0);
             // Chỉ kẹp mép strip — không thu nhỏ theo khoảng cọc lân cận.
             var hw = halfW;
@@ -729,7 +757,7 @@ internal static class ProfileDrawService
                 hw = Math.Max(0.5, x - xSplit);
             if (x + hw > xRight)
                 hw = Math.Min(hw, Math.Max(0.5, xRight - x));
-            var label = (left ? "RTr = " : "RPh = ") + dms;
+            var label = $"G{gNo}-" + (left ? "RTr = " : "RPh = ") + dms;
             gaps.Add((x - hw, x + hw, left, x, label));
         }
 

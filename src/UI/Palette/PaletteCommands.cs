@@ -28,6 +28,13 @@ internal static class PaletteCommands
         Send(command);
     });
 
+    public static RelayCommand ForStationRemove(string? routeId, StationRemoveMode mode) => new(() =>
+    {
+        RouteContext.RouteId = routeId;
+        RouteContext.RemoveMode = mode;
+        Send("XOACOC");
+    });
+
     private static void Send(string command)
     {
         var doc = AcadApp.DocumentManager.MdiActiveDocument;

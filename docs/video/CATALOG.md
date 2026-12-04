@@ -29,8 +29,8 @@ Một dòng là một video. Video cũ giữ lại khi có bản mới của cù
 | DAODAUTUYEN | Đảo đầu tuyến | 1.8.16 | Chưa quay | |
 | MENUISURVEY | Nạp lại menu Ribbon | 1.8.16 | Chưa quay | |
 | THIETLAPCOC | Thiết lập kiểu cọc | 1.8.16 | Chưa quay | |
-| THEMCOC | Thêm một cọc | 1.8.16 | Chưa quay | |
-| XOACOC1 | Xóa một cọc | 1.8.16 | Chưa quay | |
+| THEMCOC | Thêm một cọc (bình đồ hoặc MCD) | Sau 1.8.26 | Chưa quay | |
+| XOACOC | Xóa cọc (chọn từng cọc; Tatca xóa hết) | Sau 1.8.26 | Chưa quay | |
 | BANGCOC | Danh sách cọc | 1.8.16 | Chưa quay | |
 | GOC | Đánh góc tuyến (né tim + xuất mô tả txt) | 1.8.17 | Chưa quay | |
 | DUOITUYEN | Duỗi thẳng tuyến (tim nét đứt) | 1.8.17 | Chưa quay | |

@@ -59,6 +59,7 @@ public static class RouteStore
 
     public static void Save(Database db, RouteRecord route)
     {
+        RouteDynamicUpdater.InvalidateRouteCache(db);
         using var tr = db.TransactionManager.StartTransaction();
         var dict = EnsureDict(tr, db);
         var json = JsonSerializer.Serialize(route, Json);

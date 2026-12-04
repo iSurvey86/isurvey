@@ -1,7 +1,9 @@
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
+using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using iSurvey.Auth;
+using iSurvey.Modules.Profile;
 using iSurvey.Modules.Terrain;
 using iSurvey.UI.Palette;
 using iSurvey.UI.Tuyen;
@@ -23,12 +25,6 @@ public sealed class RouteModule
     [CommandMethod("PHATSINHCOC")]
     public void StationsAlias() => Stations();
 
-    [CommandMethod("ISURVEY_ROUTE_CLEAR_STATIONS")]
-    public void ClearStationsCommand() => ClearStations();
-
-    [CommandMethod("XOACOC")]
-    public void ClearStationsAlias() => ClearStations();
-
     [CommandMethod("ISURVEY_ROUTE_REVERSE")]
     public void ReverseCommand() => Reverse();
 
@@ -41,13 +37,13 @@ public sealed class RouteModule
     [CommandMethod("THIETLAPCOC")]
     public void StationStyleAlias() => StationStyle();
 
-    [CommandMethod("ISURVEY_STATION_REMOVE_ONE")]
-    public void RemoveOneCommand() => RemoveOne();
+    [CommandMethod("ISURVEY_STATION_REMOVE")]
+    public void RemoveStationsCommand() => RemoveStations();
 
-    [CommandMethod("XOACOC1")]
-    public void RemoveOneAlias() => RemoveOne();
+    [CommandMethod("XOACOC")]
+    public void RemoveStationsAlias() => RemoveStations();
 
-    [CommandMethod("ISURVEY_STATION_ADD_ONE")]
+    [CommandMethod("ISURVEY_STATION_ADD")]
     public void AddOneCommand() => AddOne();
 
     [CommandMethod("THEMCOC")]
@@ -58,6 +54,17 @@ public sealed class RouteModule
 
     [CommandMethod("BANGCOC")]
     public void ListAlias() => ListStations();
+
+    [CommandMethod("ISURVEY_DYNAMIC_ROUTE")]
+    public void ToggleDynamicRouteCommand()
+    {
+        RouteDynamicUpdater.IsEnabled = !RouteDynamicUpdater.IsEnabled;
+        var doc = AcadApp.DocumentManager.MdiActiveDocument;
+        doc?.Editor.WriteMessage(RouteDynamicUpdater.IsEnabled
+            ? "\n[iSurvey] Đã BẬT cập nhật động Tuyến → Cọc → MCD."
+            : "\n[iSurvey] Đã TẮT cập nhật động Tuyến → Cọc → MCD.");
+        SurveyPaletteManager.Reload();
+    }
 
     private static void StationStyle()
     {
@@ -279,16 +286,49 @@ public sealed class RouteModule
         SurveyPaletteManager.Reload();
     }
 
-    private static void ClearStations()
+    /// <summary>
+    /// Lệnh XOACOC: hỏi [Chon/Tatca]. Chon = chọn từng cọc trên bình đồ hoặc MCD. Tatca = xóa hết cọc của một tuyến.
+    /// Palette gọi thẳng chế độ Pick hoặc ClearAll, không hỏi lại.
+    /// </summary>
+    private static void RemoveStations()
     {
         if (!AuthManager.EnsureAuthenticated("XOACOC"))
             return;
+        var mode = RouteContext.TakeRemoveMode();
         var doc = AcadApp.DocumentManager.MdiActiveDocument;
         if (doc is null || !ModelSpace(doc.Editor))
             return;
-        var route = RouteService.Choose(doc.Editor, doc.Database);
-        if (route is null)
+
+        if (mode == StationRemoveMode.Ask)
+        {
+            var keyword = new PromptKeywordOptions("\nXóa cọc [Chon/Tatca] <Chon>: ") { AllowNone = true };
+            keyword.Keywords.Add("Chon");
+            keyword.Keywords.Add("Tatca");
+            keyword.Keywords.Default = "Chon";
+            var answer = doc.Editor.GetKeywords(keyword);
+            if (answer.Status == PromptStatus.Cancel)
+                return;
+            mode = string.Equals(answer.StringResult, "Tatca", StringComparison.OrdinalIgnoreCase)
+                ? StationRemoveMode.ClearAll
+                : StationRemoveMode.Pick;
+        }
+
+        if (mode == StationRemoveMode.ClearAll)
+        {
+            var route = RouteService.Choose(doc.Editor, doc.Database);
+            if (route is null)
+                return;
+            ClearAllStations(doc, route);
             return;
+        }
+
+        // Chọn từng cọc: không cần tuyến, nên bỏ tuyến đang chờ nếu có.
+        RouteContext.TakeRoute();
+        PickAndRemoveStations(doc);
+    }
+
+    private static void ClearAllStations(Autodesk.AutoCAD.ApplicationServices.Document doc, RouteRecord route)
+    {
         if (route.Stations is null || route.Stations.Count == 0)
         {
             doc.Editor.WriteMessage("\n[iSurvey] \"" + route.Name + "\" chưa có cọc.");
@@ -300,37 +340,36 @@ public sealed class RouteModule
         SurveyPaletteManager.Reload();
     }
 
-    private static void RemoveOne()
+    private static void PickAndRemoveStations(Autodesk.AutoCAD.ApplicationServices.Document doc)
     {
-        if (!AuthManager.EnsureAuthenticated("XOACOC1"))
-            return;
-        var doc = AcadApp.DocumentManager.MdiActiveDocument;
-        if (doc is null || !ModelSpace(doc.Editor))
-            return;
+        var removedCount = 0;
+        while (true)
+        {
+            var options = new PromptEntityOptions("\nChọn gạch/chữ cọc trên bình đồ hoặc đường dóng cọc trên MCD (Enter để xong): ")
+            {
+                AllowNone = true
+            };
+            options.SetRejectMessage("\nChỉ chọn Line, Text hoặc MText của cọc.");
+            options.AddAllowedClass(typeof(Line), exactMatch: false);
+            options.AddAllowedClass(typeof(DBText), exactMatch: false);
+            options.AddAllowedClass(typeof(MText), exactMatch: false);
+            var picked = doc.Editor.GetEntity(options);
+            if (picked.Status != PromptStatus.OK)
+                break;
 
-        var options = new PromptEntityOptions("\nChọn gạch cọc hoặc chữ cọc cần xóa: ")
-        {
-            AllowNone = false
-        };
-        options.SetRejectMessage("\nChỉ chọn Line, Text hoặc MText của cọc.");
-        options.AddAllowedClass(typeof(Line), exactMatch: false);
-        options.AddAllowedClass(typeof(DBText), exactMatch: false);
-        options.AddAllowedClass(typeof(MText), exactMatch: false);
-        var picked = doc.Editor.GetEntity(options);
-        if (picked.Status != PromptStatus.OK)
-        {
+            if (!RouteService.RemoveStationByEntity(doc, picked.ObjectId, out var routeName, out var stationName))
+            {
+                doc.Editor.WriteMessage("\n[iSurvey] Đối tượng không phải cọc iSurvey trên bình đồ hoặc đường dóng cọc trên MCD.");
+                continue;
+            }
+
+            removedCount++;
+            doc.Editor.WriteMessage("\n[iSurvey] Đã xóa cọc " + stationName + " trên \"" + routeName + "\".");
+            SurveyPaletteManager.Reload();
+        }
+
+        if (removedCount == 0)
             doc.Editor.WriteMessage("\n[iSurvey] Đã hủy xóa cọc.");
-            return;
-        }
-
-        if (!RouteService.RemoveStationByEntity(doc, picked.ObjectId, out var routeName, out var stationName))
-        {
-            doc.Editor.WriteMessage("\n[iSurvey] Đối tượng không phải cọc iSurvey đã lưu.");
-            return;
-        }
-
-        doc.Editor.WriteMessage("\n[iSurvey] Đã xóa cọc " + stationName + " trên \"" + routeName + "\".");
-        SurveyPaletteManager.Reload();
     }
 
     private static void AddOne()
@@ -340,29 +379,100 @@ public sealed class RouteModule
         var doc = AcadApp.DocumentManager.MdiActiveDocument;
         if (doc is null || !ModelSpace(doc.Editor))
             return;
-        var route = RouteService.Choose(doc.Editor, doc.Database);
-        if (route is null)
-            return;
 
-        var point = doc.Editor.GetPoint(new PromptPointOptions("\nChọn vị trí thêm cọc (gần tim tuyến): "));
-        if (point.Status != PromptStatus.OK)
+        RouteRecord? selectedRoute = null;
+        var addedCount = 0;
+        while (true)
         {
+            var prompt = new PromptPointOptions("\nChọn vị trí thêm cọc (trên bình đồ gần tim tuyến, hoặc trên khung MCD; Enter để xong): ")
+            {
+                AllowNone = true
+            };
+            var point = doc.Editor.GetPoint(prompt);
+            if (point.Status != PromptStatus.OK)
+                break;
+
+            // Kiểm tra xem điểm pick có nằm trong khung MCD nào không (Giai đoạn 2).
+            if (TryResolveProfilePick(doc.Database, point.Value, out var profileRoute, out var profileChainage))
+            {
+                if (!RouteService.TryAddStationAtChainage(doc, profileRoute, profileChainage, replaceNear: true, out var mcdMissingZ))
+                {
+                    doc.Editor.WriteMessage("\n[iSurvey] Không thêm được cọc tại lý trình đã chọn trên MCD.");
+                    continue;
+                }
+
+                addedCount++;
+                var mcdMsg = "\n[iSurvey] Đã thêm cọc " + RouteService.FormatChainage(profileChainage)
+                    + " trên \"" + profileRoute.Name + "\" (từ MCD).";
+                if (mcdMissingZ > 0)
+                    mcdMsg += " Chưa lấy được Z từ mô hình.";
+                doc.Editor.WriteMessage(mcdMsg);
+                SurveyPaletteManager.Reload();
+                continue;
+            }
+
+            // Pick trên bình đồ: nếu chưa chọn tuyến thì hỏi tuyến một lần.
+            if (selectedRoute is null)
+            {
+                selectedRoute = RouteService.Choose(doc.Editor, doc.Database);
+                if (selectedRoute is null)
+                    break;
+            }
+            else
+            {
+                selectedRoute = RouteService.FindById(doc.Database, selectedRoute.Id) ?? selectedRoute;
+            }
+
+            if (!RouteService.TryAddStationAtPoint(doc, selectedRoute, point.Value, replaceNear: true, out var chainage, out var missingZ))
+            {
+                doc.Editor.WriteMessage("\n[iSurvey] Không thêm được cọc tại điểm đã chọn.");
+                continue;
+            }
+
+            addedCount++;
+            var msg = "\n[iSurvey] Đã thêm cọc " + RouteService.FormatChainage(chainage)
+                + " trên \"" + selectedRoute.Name + "\".";
+            if (missingZ > 0)
+                msg += " Chưa lấy được Z từ mô hình.";
+            doc.Editor.WriteMessage(msg);
+            SurveyPaletteManager.Reload();
+        }
+
+        if (addedCount == 0)
             doc.Editor.WriteMessage("\n[iSurvey] Đã hủy thêm cọc.");
-            return;
-        }
+    }
 
-        if (!RouteService.TryAddStationAtPoint(doc, route, point.Value, replaceNear: true, out var chainage, out var missingZ))
+    private static bool TryResolveProfilePick(
+        Database db,
+        Point3d pick,
+        out RouteRecord route,
+        out double chainage)
+    {
+        route = null!;
+        chainage = 0;
+        var profiles = ProfileStore.Load(db);
+        foreach (var profile in profiles)
         {
-            doc.Editor.WriteMessage("\n[iSurvey] Không thêm được cọc tại điểm đã chọn.");
-            return;
+            if (profile.Strips is null || profile.Strips.Count == 0)
+                continue;
+            foreach (var strip in profile.Strips)
+            {
+                if (pick.X < strip.XProfile0 - 1e-3 || pick.X > strip.XRight + 1e-3)
+                    continue;
+                var yMargin = Math.Max(10.0, (strip.YGroundMax - strip.YBandBottom) * 0.15);
+                if (pick.Y < strip.YBandBottom - yMargin || pick.Y > strip.YGroundMax + yMargin)
+                    continue;
+
+                var found = RouteService.FindById(db, profile.RouteId);
+                if (found is null)
+                    continue;
+                route = found;
+                chainage = strip.FromChainage + (pick.X - strip.XProfile0);
+                return true;
+            }
         }
 
-        var msg = "\n[iSurvey] Đã thêm cọc " + RouteService.FormatChainage(chainage)
-            + " trên \"" + route.Name + "\".";
-        if (missingZ > 0)
-            msg += " Chưa lấy được Z từ mô hình.";
-        doc.Editor.WriteMessage(msg);
-        SurveyPaletteManager.Reload();
+        return false;
     }
 
     private static void ListStations()

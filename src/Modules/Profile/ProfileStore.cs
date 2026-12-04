@@ -70,6 +70,7 @@ public static class ProfileStore
 
     public static void Save(Database db, ProfileRecord profile)
     {
+        iSurvey.Modules.Tuyen.RouteDynamicUpdater.InvalidateRouteCache(db);
         using var tr = db.TransactionManager.StartTransaction();
         var dict = EnsureDict(tr, db);
         var json = JsonSerializer.Serialize(profile, Json);

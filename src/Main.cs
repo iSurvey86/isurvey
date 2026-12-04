@@ -59,6 +59,7 @@ public sealed class Main : IExtensionApplication
         MenuBuilder.EnsureMenu();
         TitleBlockFit.Watch();
         FrameDoubleClick.Watch();
+        RouteDynamicUpdater.Watch();
 
         // FILEDIA/CMDDIA = 0 (do script/lệnh khác bỏ quên) làm hộp thoại không mở được → báo và đặt lại 1 (một lần, lúc rảnh).
         Autodesk.AutoCAD.ApplicationServices.Application.Idle += OnFirstIdle;
@@ -112,6 +113,7 @@ public sealed class Main : IExtensionApplication
         iSurvey.Auth.AuthManager.OnCadClosing();
         Autodesk.AutoCAD.ApplicationServices.Application.Idle -= OnFirstIdle;
         FrameDoubleClick.Stop();
+        RouteDynamicUpdater.Stop();
         _exportModule?.Terminate();
         _exportModule = null;
         _mapModule?.Terminate();

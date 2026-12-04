@@ -44,11 +44,10 @@ Add-in cho AutoCAD / Civil 3D **2022–2027**: chèn tile Google Earth georefere
 | `ISURVEY_ROUTE_NEW` | **TAOTUYEN** | Tạo tuyến: tên, lý trình gốc, mô hình bám (mặc định mô hình vừa tạo); chọn polyline rồi chọn điểm đầu gần một đầu mút |
 | `ISURVEY_ROUTE_STATIONS` | **PHATSINHCOC** | Phát sinh cọc vuông góc tuyến; Z từ TIN (`TinElevationIndex`); chữ vuông góc; luôn có cọc tại đỉnh; layer `isurvey_Coctuyen` |
 | `ISURVEY_STATION_STYLE` | **THIETLAPCOC** | Thiết lập chiều dài cọc, cao chữ, khoảng cách chữ; để trống/0: cao chữ 2,5 mm giấy @ 1:1000 (không theo zoom); offset > 50 m bị bỏ; tùy chọn theo độ rộng polyline |
-| `ISURVEY_STATION_ADD_ONE` | **THEMCOC** | Thêm một cọc tại điểm pick gần tim |
-| `ISURVEY_STATION_REMOVE_ONE` | **XOACOC1** | Xóa một cọc (chọn gạch hoặc chữ) |
+| `ISURVEY_STATION_ADD` | **THEMCOC** | Thêm một cọc tại điểm pick trên bình đồ gần tim, hoặc trên khung MCD |
+| `ISURVEY_STATION_REMOVE` | **XOACOC** | Xóa cọc: hỏi `[Chon/Tatca]`. Chon: chọn từng cọc trên bình đồ hoặc MCD. Tatca: xóa toàn bộ cọc của một tuyến |
 | `ISURVEY_STATION_LIST` | **BANGCOC** | Bảng danh sách cọc: zoom, xóa, thêm |
 | `ISURVEY_ROUTE_REVERSE` | **DAODAUTUYEN** | Đảo đầu tuyến (xóa cọc cũ; phát sinh lại). Dùng được cả sau khi đã vẽ MCD |
-| `ISURVEY_ROUTE_CLEAR_STATIONS` | **XOACOC** | Xóa toàn bộ cọc của một tuyến |
 | `ISURVEY_RIBBON` | **MENUISURVEY** | Dựng lại tab Ribbon iSurvey |
 | `ISURVEY_STRIP_MAP` | **DUOITUYEN** | Duỗi thẳng dải bản đồ dọc tuyến: chọn tim + điểm đầu + hành lang + điểm chèn; sau duỗi vẽ polyline nét đứt tim (ConstantWidth khoảng 0.2–0.5). Ảnh gốc đã cắt thì dải nằm trong biên đó. Bảng góc / mô tả tuyến chuyển sang **GOC** |
 | `ISURVEY_KHUNG` | **KHUNG** | Chèn **khung bản đồ** chuẩn TCVN 7285:2003 (ISO 5457) khổ A0–A4, tỷ lệ 1/200…1/5000: khung tên (ô DỰ ÁN mặc định «Đường dây và TBA 110KV KCN Minh Châu», logo EVN NPC vector), lưới tọa độ theo tọa độ CAD, mũi tên Bắc, thước tỷ lệ. Xoay: không / góc / theo tuyến |

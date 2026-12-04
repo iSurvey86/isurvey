@@ -58,7 +58,7 @@ $curated = [ordered]@{
     "1.8.16" = @(
         "RAIMCD / RAIKHUNG: bố trí hộp thoại gọn; xuất/nhập cấu hình khung Excel.",
         "NHAPDIEM: bảng sửa được; chọn kiểu và cỡ điểm; X/Y theo trắc địa.",
-        "Tuyến và cọc: TAOTUYEN (tạo tuyến), PHATSINHCOC (phát sinh cọc), THEMCOC (thêm một cọc), XOACOC1 (xóa một cọc), BANGCOC (bảng danh sách cọc), DAODAUTUYEN (đảo đầu tuyến), XOACOC (xóa hết cọc), THIETLAPCOC (thiết lập cọc).",
+        "Tuyến và cọc: TAOTUYEN (tạo tuyến), PHATSINHCOC (phát sinh cọc), THEMCOC (thêm một cọc), XOACOC (xóa cọc: chọn từng cọc, hoặc gõ Tatca để xóa hết), BANGCOC (bảng danh sách cọc), DAODAUTUYEN (đảo đầu tuyến), THIETLAPCOC (thiết lập cọc).",
         "Mô hình địa hình: TAOMOHINH (tạo mô hình), THEMMOHINH (thêm thành phần), XAYMOHINH (dựng TIN), TRACAOD (tra cao độ), GOMOHINH (gỡ đối tượng khỏi mô hình), XOATHANHPHAN (xóa cả một loại thành phần), ANTIN (ẩn/hiện lưới).",
         "BANGIS: danh sách mô hình đã lưu; chuột phải để xây dựng TIN, ẩn/hiện, tra cao độ.",
         "MENUISURVEY: dựng lại tab Ribbon iSurvey khi tab bị mất."
