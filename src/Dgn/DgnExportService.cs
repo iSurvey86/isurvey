@@ -60,7 +60,7 @@ internal static class DgnExportService
 
         public bool Finishing { get; set; }
 
-        public TaskProgressWindow? Progress { get; init; }
+        public ITaskProgress? Progress { get; init; }
 
         public DateTime LastProgressUi { get; set; }
     }
@@ -69,7 +69,7 @@ internal static class DgnExportService
 
     /// <summary>Bắt đầu xuất. Gọi từ lệnh (ngữ cảnh lệnh của <paramref name="orig"/>); báo cáo trả về qua <paramref name="done"/>.</summary>
     public static void Start(
-        Document orig, DgnExportOptions options, Action<DgnExportReport> done, TaskProgressWindow? progress = null)
+        Document orig, DgnExportOptions options, Action<DgnExportReport> done, ITaskProgress? progress = null)
     {
         var report = new DgnExportReport { OutputPath = options.OutputPath };
         var log = new DgnLog(orig.Editor, "C2D", "c2d");

@@ -67,7 +67,7 @@ internal static class DgnBatchService
         /// <summary>Bản vẽ đang nhận file hiện tại (ghép: dùng chung; không ghép: mỗi file một bản).</summary>
         public Document? Target { get; set; }
 
-        public TaskProgressWindow? Progress { get; init; }
+        public ITaskProgress? Progress { get; init; }
 
         public bool Combine => Options.BatchCombine;
     }
@@ -80,7 +80,7 @@ internal static class DgnBatchService
         Document orig,
         DgnImportOptions options,
         Action<IReadOnlyList<DgnBatchFileResult>, string?> done,
-        TaskProgressWindow? progress = null)
+        ITaskProgress? progress = null)
     {
         if (IsRunning)
         {
@@ -114,9 +114,11 @@ internal static class DgnBatchService
             ? $"\n[iSurvey][DGN] GHÉP: {files.Count} file vào Model Space bản vẽ hiện hành (tuần tự, đừng thao tác trong lúc chạy)."
             : $"\n[iSurvey][DGN] RỜI: {files.Count} file ➔ mỗi file một .dwg cùng thư mục (tuần tự, đừng thao tác trong lúc chạy).");
 
-        progress?.Report(0, files.Count, options.BatchCombine
-            ? $"Ghép 0 / {files.Count} file vào bản vẽ hiện hành…"
-            : $"Xuất rời 0 / {files.Count} file…");
+        progress?.Report(0, files.Count > 1 ? files.Count : 0, files.Count == 1
+            ? "Đang chuẩn bị — " + Path.GetFileName(files[0])
+            : (options.BatchCombine
+                ? $"Ghép 0 / {files.Count} file vào bản vẽ hiện hành…"
+                : $"Xuất rời 0 / {files.Count} file…"));
 
         RunLater(batch, () => Step(batch));
     }

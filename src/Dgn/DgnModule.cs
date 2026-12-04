@@ -59,10 +59,19 @@ public sealed class DgnModule : ISurveyModule
 
         if (options.IsBatch)
         {
-            var batchProgress = TaskProgressWindow.ShowNew(
+            var count = options.BatchFiles.Count;
+            var heading = count <= 1
+                ? "Đang nhập file DGN"
+                : (options.BatchCombine
+                    ? $"Đang ghép {count} file DGN"
+                    : $"Đang nhập {count} file DGN (rời từng file)");
+            var firstDetail = count == 1
+                ? "Chuẩn bị — " + Path.GetFileName(options.BatchFiles[0])
+                : $"Chuẩn bị {count} tệp…";
+            var batchProgress = TaskProgressWindow.ShowThreaded(
                 "iSurvey — Nhập DGN",
-                options.BatchCombine ? "Đang ghép nhiều file DGN" : "Đang nhập DGN (rời từng file)",
-                $"Chuẩn bị {options.BatchFiles.Count} tệp…");
+                heading,
+                firstDetail);
             DgnBatchService.Start(doc, options, (results, combined) =>
             {
                 batchProgress.ForceClose();
@@ -72,7 +81,7 @@ public sealed class DgnModule : ISurveyModule
         }
 
         // DGNIMPORT hoàn tất bất đồng bộ: Start trả về ngay, báo cáo in ra khi hậu xử lý xong.
-        var progress = TaskProgressWindow.ShowNew(
+        var progress = TaskProgressWindow.ShowThreaded(
             "iSurvey — Nhập DGN",
             "Đang nhập DGN",
             "Chuẩn bị — " + Path.GetFileName(options.FilePath));
@@ -134,7 +143,7 @@ public sealed class DgnModule : ISurveyModule
         }
 
         options.SelectedIds = selected;
-        var exportProgress = TaskProgressWindow.ShowNew(
+        var exportProgress = TaskProgressWindow.ShowThreaded(
             "iSurvey — Xuất DGN",
             "Đang xuất CAD ➔ DGN",
             "Chuẩn bị — " + Path.GetFileName(options.OutputPath));
@@ -216,6 +225,23 @@ public sealed class DgnModule : ISurveyModule
         public IntPtr Handle { get; } = handle;
     }
 
+    private static void ShowImportErrorBox(string message)
+    {
+        try
+        {
+            var owner = new Win32Owner(AcadApp.MainWindow.Handle);
+            System.Windows.Forms.MessageBox.Show(owner,
+                message,
+                "iSurvey — Nhập DGN ➔ CAD",
+                System.Windows.Forms.MessageBoxButtons.OK,
+                System.Windows.Forms.MessageBoxIcon.Warning);
+        }
+        catch
+        {
+            // hộp thoại chỉ là tiện ích — lỗi đã ghi trên Command Line
+        }
+    }
+
     private static void WriteBatchSummary(
         Autodesk.AutoCAD.EditorInput.Editor ed, IReadOnlyList<DgnBatchFileResult> results, string? combined)
     {
@@ -252,6 +278,22 @@ public sealed class DgnModule : ISurveyModule
         }
 
         ed.WriteMessage("\n[iSurvey][DGN] Log từng file: %LocalAppData%\\iSurvey\\logs\\dgn_*.log");
+
+        var realFailures = results
+            .Where(r => r.Status == DgnBatchStatus.Failed
+                        && !string.Equals(r.Message, "đã hủy", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (realFailures.Count > 0)
+        {
+            var failedList = realFailures
+                .Take(8)
+                .Select(r => $"• {Path.GetFileName(r.Source)}: {r.Message}");
+            var extra = realFailures.Count > 8 ? $"\n… và {realFailures.Count - 8} file khác (xem Command Line)." : "";
+            ShowImportErrorBox(
+                $"Nhập DGN xong: {ok} thành công, {realFailures.Count} file không chuyển đổi được.\n\n" +
+                string.Join("\n", failedList) + extra +
+                "\n\nLog chi tiết: %LocalAppData%\\iSurvey\\logs\\dgn_*.log");
+        }
     }
 
     private static void WriteSummary(Autodesk.AutoCAD.EditorInput.Editor ed, DgnImportReport r, string sourcePath)
@@ -262,6 +304,13 @@ public sealed class DgnModule : ISurveyModule
             iSurvey.Auth.ActivityLogger.Enqueue("error", "ISURVEY_DGN_TO_CAD", new { message = r.Error });
             if (r.LogPath is not null)
                 ed.WriteMessage($"\n[iSurvey][DGN] Log chi tiết: {r.LogPath}");
+            if (!string.Equals(r.Error, "đã hủy", StringComparison.OrdinalIgnoreCase))
+            {
+                ShowImportErrorBox(
+                    $"Không chuyển đổi được file {Path.GetFileName(sourcePath)}.\n\n" +
+                    r.Error +
+                    (r.LogPath is null ? "" : "\n\nLog: " + r.LogPath));
+            }
             return;
         }
 

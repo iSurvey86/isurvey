@@ -304,46 +304,11 @@
             <DockPanel Margin="10,8,6,8" Background="Transparent">
                 <TextBlock DockPanel.Dock="Top" Text="{Binding DrawingName}"
                            Foreground="#475569" FontSize="11" Margin="4,0,4,6"/>
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="7*"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="3*" MinHeight="110"/>
-                    </Grid.RowDefinitions>
-                    <TreeView x:Name="SurveyTree" Grid.Row="0" ItemsSource="{Binding TreeNodes}"
-                              BorderThickness="0" Background="Transparent" Padding="2,0,2,4"
-                              VirtualizingPanel.IsVirtualizing="False"
-                              local:TreeSelectionBehavior.SelectedItem="{Binding SelectedNode, Mode=OneWayToSource}"
-                              ItemContainerStyle="{StaticResource NodeItem}"/>
-                    <GridSplitter Grid.Row="1" Height="8" HorizontalAlignment="Stretch" Background="Transparent"/>
-                    <DockPanel Grid.Row="2" Margin="4,0,4,2">
-                        <TextBlock DockPanel.Dock="Top" Text="THUỘC TÍNH" FontSize="10" FontWeight="SemiBold"
-                                   Foreground="#64748B" Margin="2,0,0,6"/>
-                        <Grid>
-                            <Rectangle RadiusX="8" RadiusY="8" Stroke="#94A3B8" StrokeThickness="1"
-                                       StrokeDashArray="3 2" Fill="Transparent"/>
-                            <StackPanel Margin="12,10" VerticalAlignment="Center"
-                                        Visibility="{Binding HasSelection, Converter={StaticResource BoolVis}}">
-                                <TextBlock Text="{Binding SelectedNode.Name}" FontWeight="SemiBold" Foreground="#1E293B"/>
-                                <TextBlock Text="{Binding SelectedNode.Detail}" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="#334155"/>
-                            </StackPanel>
-                            <TextBlock Text="Chọn một mục trên cây để xem và hiệu chỉnh" Foreground="#475569"
-                                       TextWrapping="Wrap" TextAlignment="Center" Margin="16,8"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding HasSelection}" Value="False">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </Grid>
-                    </DockPanel>
-                </Grid>
+                <TreeView x:Name="SurveyTree" ItemsSource="{Binding TreeNodes}"
+                          BorderThickness="0" Background="Transparent" Padding="2,0,2,4"
+                          VirtualizingPanel.IsVirtualizing="False"
+                          local:TreeSelectionBehavior.SelectedItem="{Binding SelectedNode, Mode=OneWayToSource}"
+                          ItemContainerStyle="{StaticResource NodeItem}"/>
             </DockPanel>
         </TabItem>
 

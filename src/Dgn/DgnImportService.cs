@@ -101,7 +101,7 @@ internal static class DgnImportService
 
         public EventHandler? IdleHandler { get; set; }
 
-        public TaskProgressWindow? Progress { get; init; }
+        public ITaskProgress? Progress { get; init; }
 
         public DateTime LastProgressUi { get; set; }
 
@@ -118,7 +118,7 @@ internal static class DgnImportService
     /// khi Handseed ngừng thay đổi và không còn lệnh đang chạy (xem <see cref="OnIdle"/>).
     /// </summary>
     public static void Start(
-        Document doc, DgnImportOptions options, Action<DgnImportReport> done, TaskProgressWindow? progress = null)
+        Document doc, DgnImportOptions options, Action<DgnImportReport> done, ITaskProgress? progress = null)
     {
         var report = new DgnImportReport();
         var db = doc.Database;
@@ -178,9 +178,7 @@ internal static class DgnImportService
             foreach (Document d in AcadApp.DocumentManager)
                 job.KnownDocs.Add(d);
 
-            ReportProgress(job, 0, 0, "Đang gửi lệnh DGNIMPORT — " + Path.GetFileName(options.FilePath));
-            // Topmost progress ăn focus → Editor.Command không gửi được Enter (kẹt Master/mapping).
-            // Ẩn tạm cửa sổ trong lúc gọi lệnh.
+            ReportProgress(job, 0, 0, "Đang đọc file DGN — " + Path.GetFileName(options.FilePath));
             RunImportCommand(job);
         }
         catch (System.Exception ex)
@@ -467,7 +465,6 @@ internal static class DgnImportService
         var ed = doc.Editor;
         var options = job.Options;
         var log = job.Log;
-        var progress = job.Progress;
         var units = options.UseSubUnits ? "_Sub" : "_Master";
         var path = ToCommandPath(options.FilePath, log);
         try { job.StageDirectory = Path.GetDirectoryName(path); } catch { /* ignore */ }
@@ -498,41 +495,16 @@ internal static class DgnImportService
 
         log.Info("Gọi: " + string.Join(" | ", args.Select(a => a is string s && string.IsNullOrWhiteSpace(s) ? "<Enter>" : a.ToString())));
 
-        var hidden = false;
+        // Hộp tiến trình chạy trên STA thread riêng với WS_EX_NOACTIVATE nên không lấy focus;
+        // không cần Hide() — thanh tiến trình và đồng hồ giây vẫn chạy mượt suốt lúc -DGNIMPORT chạy.
         try
         {
-            if (progress is not null)
-            {
-                try
-                {
-                    progress.Topmost = false;
-                    progress.Hide();
-                    hidden = true;
-                }
-                catch { /* ignore */ }
-            }
-
-            try
-            {
-                AcadApp.MainWindow.Focus();
-                doc.Window.Focus();
-            }
-            catch { /* ignore */ }
-
-            ed.Command(args.ToArray());
+            AcadApp.MainWindow.Focus();
+            doc.Window.Focus();
         }
-        finally
-        {
-            if (hidden && progress is not null)
-            {
-                try
-                {
-                    progress.Show();
-                    progress.Topmost = true;
-                }
-                catch { /* ignore */ }
-            }
-        }
+        catch { /* ignore */ }
+
+        ed.Command(args.ToArray());
 
         try
         {
