@@ -1,0 +1,7 @@
+{
+  "command": "XOATUYEN",
+  "title": "Xóa tuyến (sau 1.8.26, chưa bump)",
+  "version": "sau 1.8.26",
+  "status": "Chưa quay",
+  "steps": ["XOATUYEN hoặc chuột phải tuyến → Xóa tuyến...", "Xác nhận", "Tuyến, cọc và MCD gắn biến mất", "Hoặc ERASE polyline tim để tự gỡ mục Tuyến"]
+}

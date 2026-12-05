@@ -37,6 +37,7 @@ public static class RouteDynamicUpdater
     private static readonly Dictionary<(Database Db, string Key), (string Sig, DateTime SinceUtc)> Pending = new();
     private static readonly Dictionary<Database, HashSet<string>> RouteHandleCache = new();
     private static readonly Dictionary<Database, List<(string RouteId, double Chainage, string Handle)>> StationHandleCache = new();
+    private static readonly Dictionary<Database, List<(string ProfileId, string Name, List<string> Handles)>> ProfileHandleCache = new();
     private static readonly Dictionary<(Database Db, string TerrainId), TinElevationIndex> TinCache = new();
 
     /// <summary>Bật / tắt cập nhật động toàn cục (mặc định Bật).</summary>
@@ -73,6 +74,7 @@ public static class RouteDynamicUpdater
             return;
         RouteHandleCache.Remove(db);
         StationHandleCache.Remove(db);
+        ProfileHandleCache.Remove(db);
     }
 
     /// <summary>Xóa cache chỉ mục TIN của một bản vẽ (gọi sau khi XAYMOHINH).</summary>
@@ -99,6 +101,7 @@ public static class RouteDynamicUpdater
 
         RouteHandleCache.Remove(db);
         StationHandleCache.Remove(db);
+        ProfileHandleCache.Remove(db);
         InvalidateTinCache(db);
         foreach (var k in Signatures.Keys.Where(k => ReferenceEquals(k.Db, db)).ToList())
             Signatures.Remove(k);
@@ -197,8 +200,10 @@ public static class RouteDynamicUpdater
             return;
         }
 
-        if (regenerate)
-            PollErasedStations(doc);
+        // Dọn bản ghi mồ côi vẫn chạy khi tắt cập nhật động — đây là đồng bộ xóa, không phải sinh lại cọc.
+        PollErasedStations(doc);
+        PollErasedProfiles(doc);
+        PollErasedRoutes(doc);
     }
 
     /// <summary>Vẽ lại mọi MCD gắn với một tuyến (dùng sau khi thêm/xóa cọc thủ công).</summary>
@@ -281,6 +286,193 @@ public static class RouteDynamicUpdater
             return;
 
         CleanupErasedStations(doc, erased);
+    }
+
+    /// <summary>
+    /// Khi người dùng ERASE/Delete polyline tim tuyến, gỡ bản ghi Tuyến (+ cọc + MCD gắn) khỏi NOD và làm mới BANGIS.
+    /// </summary>
+    private static void PollErasedRoutes(Document doc)
+    {
+        List<RouteRecord> routes;
+        try
+        {
+            routes = RouteStore.Load(doc.Database);
+        }
+        catch
+        {
+            return;
+        }
+
+        if (routes.Count == 0)
+            return;
+
+        var doomed = new List<RouteRecord>();
+        foreach (var route in routes)
+        {
+            if (string.IsNullOrWhiteSpace(route.PolylineHandle))
+            {
+                doomed.Add(route);
+                continue;
+            }
+
+            if (IsHandleGone(doc.Database, route.PolylineHandle.Trim()))
+                doomed.Add(route);
+        }
+
+        if (doomed.Count == 0)
+            return;
+
+        _isUpdating = true;
+        try
+        {
+            foreach (var route in doomed)
+            {
+                try
+                {
+                    var name = route.Name;
+                    RouteService.DeleteRoute(doc, route, erasePolyline: false);
+                    doc.Editor.WriteMessage(
+                        "\n[iSurvey] Đã gỡ tuyến \"" + name + "\" khỏi BANGIS (polyline tim đã bị xóa).");
+                }
+                catch (System.Exception ex)
+                {
+                    doc.Editor.WriteMessage(
+                        "\n[iSurvey] Không gỡ được tuyến \"" + route.Name + "\": " + ex.Message);
+                }
+            }
+
+            try
+            {
+                SurveyPaletteManager.Reload();
+            }
+            catch
+            {
+                // bỏ qua
+            }
+        }
+        finally
+        {
+            _isUpdating = false;
+        }
+    }
+
+    /// <summary>
+    /// Khi người dùng ERASE/Delete toàn bộ hình MCD trên bản vẽ, gỡ bản ghi Trắc dọc khỏi NOD và làm mới BANGIS.
+    /// Chỉ xóa khi mọi handle của mặt cắt đã mất hoặc erased — xóa một phần thì giữ bản ghi.
+    /// </summary>
+    private static void PollErasedProfiles(Document doc)
+    {
+        var db = doc.Database;
+        var entries = GetProfileHandles(db);
+        if (entries.Count == 0)
+            return;
+
+        var doomed = new List<(string ProfileId, string Name)>();
+        foreach (var entry in entries)
+        {
+            if (entry.Handles.Count == 0)
+            {
+                doomed.Add((entry.ProfileId, entry.Name));
+                continue;
+            }
+
+            var anyAlive = false;
+            foreach (var handle in entry.Handles)
+            {
+                if (!IsHandleGone(db, handle))
+                {
+                    anyAlive = true;
+                    break;
+                }
+            }
+
+            if (!anyAlive)
+                doomed.Add((entry.ProfileId, entry.Name));
+        }
+
+        if (doomed.Count == 0)
+            return;
+
+        _isUpdating = true;
+        try
+        {
+            using var docLock = doc.LockDocument();
+            foreach (var item in doomed)
+            {
+                try
+                {
+                    if (ProfileStore.Remove(db, item.ProfileId))
+                        doc.Editor.WriteMessage("\n[iSurvey] Đã gỡ mặt cắt «" + item.Name + "» khỏi Trắc dọc (hình vẽ đã bị xóa).");
+                }
+                catch (System.Exception ex)
+                {
+                    doc.Editor.WriteMessage("\n[iSurvey] Không gỡ được mặt cắt «" + item.Name + "»: " + ex.Message);
+                }
+            }
+
+            ProfileHandleCache.Remove(db);
+            try
+            {
+                SurveyPaletteManager.Reload();
+            }
+            catch
+            {
+                // bỏ qua
+            }
+        }
+        finally
+        {
+            _isUpdating = false;
+        }
+    }
+
+    private static List<(string ProfileId, string Name, List<string> Handles)> GetProfileHandles(Database db)
+    {
+        if (ProfileHandleCache.TryGetValue(db, out var list))
+            return list;
+
+        list = new List<(string ProfileId, string Name, List<string> Handles)>();
+        try
+        {
+            foreach (var profile in ProfileStore.Load(db))
+            {
+                var handles = new List<string>();
+                if (profile.EntityHandles is not null)
+                {
+                    foreach (var h in profile.EntityHandles)
+                    {
+                        if (!string.IsNullOrWhiteSpace(h))
+                            handles.Add(h.Trim());
+                    }
+                }
+
+                list.Add((profile.Id, profile.Name ?? profile.Id, handles));
+            }
+        }
+        catch
+        {
+            return list;
+        }
+
+        ProfileHandleCache[db] = list;
+        return list;
+    }
+
+    /// <summary>Handle không còn trên bản vẽ hoặc đã erased.</summary>
+    private static bool IsHandleGone(Database db, string handle)
+    {
+        try
+        {
+            if (!long.TryParse(handle, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var value))
+                return true;
+            if (!db.TryGetObjectId(new Handle(value), out var id) || id.IsNull)
+                return true;
+            return !id.IsValid || id.IsErased;
+        }
+        catch
+        {
+            return true;
+        }
     }
 
     private static List<(string RouteId, double Chainage, string Handle)> GetStationHandles(Database db)

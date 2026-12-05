@@ -312,6 +312,7 @@ public static class MenuBuilder
         ]),
         new("Biên tập Địa hình",
         [
+            new("Vẽ Đường Đồng Mức", "VEDONGMUC"),
             new("Ghi Số Đồng Mức", "GHISODM"),
             new("Nhập điểm đo", "NHAPDIEM"),
             new("Xuất điểm đo", "XUATDIEM"),

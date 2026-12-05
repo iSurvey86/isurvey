@@ -1,4 +1,5 @@
 using Autodesk.AutoCAD.ApplicationServices;
+using iSurvey.Modules.Profile;
 using iSurvey.Modules.Terrain;
 using iSurvey.Modules.Tuyen;
 using AcadApp = Autodesk.AutoCAD.ApplicationServices.Application;
@@ -33,6 +34,12 @@ internal static class PaletteCommands
         RouteContext.RouteId = routeId;
         RouteContext.RemoveMode = mode;
         Send("XOACOC");
+    });
+
+    public static RelayCommand ForProfile(string command, string? profileId) => new(() =>
+    {
+        ProfileContext.ProfileId = profileId;
+        Send(command);
     });
 
     private static void Send(string command)

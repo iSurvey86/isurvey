@@ -26,7 +26,7 @@ Add-in cho AutoCAD / Civil 3D **2022–2027**: chèn tile Google Earth georefere
 | `ISURVEY_IMPORT_KML` | **INK** | Nhập KML/KMZ vào layer `KML_IMPORT` (VN-2000), rồi phóng vừa vùng vừa nhập |
 | `ISURVEY_EXPORT_KML` | **EXK**, **EG** | Xuất CAD → KML/KMZ. Thiết lập → chọn đối tượng → lưu file → mở Google Earth nếu đã chọn |
 | `ISURVEY_DGN_TO_CAD` | **D2C** | Nhập nhiều file MicroStation `.dgn` (V7/V8). **Ghép thành một file .dwg:** chèn tất cả vào Model Space bản vẽ đang mở. **Rời từng file .dwg:** mỗi file một `.dwg` cùng thư mục. Batch V7: tách reference khi stage; nếu 0 đối tượng thì chèn `*-Default*.dwg` (hoặc thử lại kèm sibling). Layer giữ Level gốc hoặc thêm tiền tố (mặc định `iSurvey_`); TCVN3 ➔ Unicode và Explode Cell theo tùy chọn. Dọn linetype/layer rác luôn chạy; Zoom Extents một lần khi ghép xong. Có hộp thoại tiến trình. `UNDO` hai lần để hoàn tác (hậu xử lý + DGNIMPORT) |
-| `ISURVEY_CAD_TO_DGN` | **C2D** | Xuất CAD ➔ MicroStation DGN V8/V7: toàn bộ Model Space hoặc đối tượng đang chọn; Purge trên bản sao tạm (bản vẽ gốc không đổi); tự chọn seed 2D/3D đi kèm bộ cài (V7 và V8), tự điền hộp thoại seed |
+| `ISURVEY_CAD_TO_DGN` | **C2D** | Xuất CAD ➔ MicroStation DGN V8/V7: phạm vi (toàn bộ / đối tượng đang chọn); Tùy chọn bổ sung thu gọn (phiên bản, Purge, ghi đè); seed VN-2000 tự lấy từ bộ cài |
 | `ISURVEY_TAB_TO_CAD` | **T2C** | Nhập MapInfo TAB: tô đặc đúng màu MapInfo, layer theo MDSD, nhãn tại điểm trong thửa |
 | `CATBD` | **CBD** | Cắt bình đồ theo đường biên (giữ Z, không dùng TRIM) |
 | `AUTOSCAN` | **SCN** | Quét cấu trúc bản vẽ, xuất `CAD_AutoScan_Report.txt` |
@@ -48,6 +48,7 @@ Add-in cho AutoCAD / Civil 3D **2022–2027**: chèn tile Google Earth georefere
 | `ISURVEY_STATION_REMOVE` | **XOACOC** | Xóa cọc: hỏi `[Chon/Tatca]`. Chon: chọn từng cọc trên bình đồ hoặc MCD. Tatca: xóa toàn bộ cọc của một tuyến |
 | `ISURVEY_STATION_LIST` | **BANGCOC** | Bảng danh sách cọc: zoom, xóa, thêm |
 | `ISURVEY_ROUTE_REVERSE` | **DAODAUTUYEN** | Đảo đầu tuyến (xóa cọc cũ; phát sinh lại). Dùng được cả sau khi đã vẽ MCD |
+| `ISURVEY_ROUTE_REMOVE` | **XOATUYEN** | Xóa tuyến (cọc + MCD gắn + polyline tim + bản ghi). ERASE polyline tim cũng tự gỡ mục Tuyến |
 | `ISURVEY_RIBBON` | **MENUISURVEY** | Dựng lại tab Ribbon iSurvey |
 | `ISURVEY_STRIP_MAP` | **DUOITUYEN** | Duỗi thẳng dải bản đồ dọc tuyến: chọn tim + điểm đầu + hành lang + điểm chèn; sau duỗi vẽ polyline nét đứt tim (ConstantWidth khoảng 0.2–0.5). Ảnh gốc đã cắt thì dải nằm trong biên đó. Bảng góc / mô tả tuyến chuyển sang **GOC** |
 | `ISURVEY_KHUNG` | **KHUNG** | Chèn **khung bản đồ** chuẩn TCVN 7285:2003 (ISO 5457) khổ A0–A4, tỷ lệ 1/200…1/5000: khung tên (ô DỰ ÁN mặc định «Đường dây và TBA 110KV KCN Minh Châu», logo EVN NPC vector), lưới tọa độ theo tọa độ CAD, mũi tên Bắc, thước tỷ lệ. Xoay: không / góc / theo tuyến |
@@ -56,14 +57,17 @@ Add-in cho AutoCAD / Civil 3D **2022–2027**: chèn tile Google Earth georefere
 | `ISURVEY_LOGO_REPLACE` | **THAYLOGO** | Thay logo EVN bằng ảnh (chủ đầu tư hoặc đơn vị thiết kế); gõ `K` để khôi phục |
 | `ISURVEY_ROUTE_SHEETS` | **RAIKHUNG** | Rải khung in dọc tuyến (nút Ribbon «Rải Khung Theo Tuyến»): một layout lưới khung + viewport xoay. Chữ trong vùng tờ đọc ngang trên layout, góc và cao chữ bên Model không đổi. Hộp thoại hai cột: bố cục in bên trái, 25 ô khung tên bên phải. Cuối hộp thoại: Tải file mẫu, Xuất file, Nhập file. Excel ba cột STT, Tiêu đề, Nội dung. Không in PDF ở bước này. Logo đã chèn được nhớ trong file. Nhấp đúp khung để sửa thông tin |
 | `ISURVEY_PALETTE` | **BANGIS** | Mở hoặc đóng bảng dữ liệu neo bên trái. Bốn tab: Khảo sát, Khung in, UAV, Bản đồ. Chỉ dòng đang chọn in đậm. Chuột phải trên từng mục chỉ hiện lệnh của mục đó |
-| `ISURVEY_TERRAIN_NEW` | **TAOMOHINH** | Tạo mô hình địa hình: tên và lớp lưới (hộp hẹp). Chưa có tam giác |
+| `ISURVEY_TERRAIN_NEW` | **TAOMOHINH** | Tạo mô hình địa hình: tên và lớp lưới (hộp hẹp). Chưa có tam giác. Sau tạo, BANGIS tự mở |
 | `ISURVEY_TERRAIN_ADD` | **THEMMOHINH** | Gắn điểm (Point, block, chữ số; Điểm/Block + chữ cao độ cạnh; đường nối điểm nếu bật), đứt gãy, đường đồng mức hoặc đường bao vào mô hình. Đồng mức thiếu Elevation/Z → cảnh báo |
 | `ISURVEY_CONTOUR_ELEV` | **GHISODM** | Ghi Số Đồng Mức: hộp thoại Chữ / Số cố định / Click tuần tự; ghi `Elevation` (DXF 38); Magenta; nhãn `iSurvey_NhanDDM` |
+| `ISURVEY_CONTOUR_DRAW` | **VEDONGMUC** (`DM`) | Vẽ đường đồng mức đầu ra từ TIN: bước con/cái, màu, độ dày nét, làm trơn, thay đường đã vẽ; lớp `iSurvey_DongMuc_Con` / `_Cai` |
 | `ISURVEY_TERRAIN_BUILD` | **XAYMOHINH** | Dựng lưới TIN (tiến trình thân thiện + Thành công; NOD không Mesh). Có đường bao: điểm trong bao; tam giác phải có ba đỉnh, tâm và giữa ba cạnh trong bao |
 | `ISURVEY_TERRAIN_DETACH` | **GOMOHINH** | Gỡ đối tượng đã chọn khỏi mô hình. Đối tượng trên bản vẽ vẫn giữ. Lưới bị xóa, cần xây dựng lại |
 | `ISURVEY_TERRAIN_CLEAR` | **XOATHANHPHAN** | Xóa toàn bộ điểm, đứt gãy, đồng mức hoặc đường bao khỏi mô hình. Có hộp xác nhận. Đối tượng CAD vẫn giữ |
+| `ISURVEY_TERRAIN_REMOVE` | **XOAMO** | Xóa cả mô hình (Face TIN + bản ghi). Điểm/đứt gãy/đồng mức/bao trên bản vẽ vẫn giữ. Tuyến gắn mô hình bị gỡ gắn |
 | `ISURVEY_TERRAIN_TOGGLE` | **ANTIN** | Ẩn hoặc hiện lưới của mô hình |
 | `ISURVEY_TERRAIN_Z` | **TRACAOD** | Tra cao độ trên lưới: chọn nhiều vị trí, hiện Z trên dòng lệnh và chữ đỏ tạm trên bản vẽ; Enter để xong |
+| `ISURVEY_PROFILE_REMOVE` | **XOAMCD** | Xóa mặt cắt dọc (hình vẽ + mục Trắc dọc). ERASE toàn bộ hình MCD cũng tự gỡ bản ghi |
 | `ISURVEY_PROFILE_DRAW` | **VEMCD** | Vẽ mặt cắt dọc trên Model: hộp 2 cột Zero-Clutter — trái tỷ lệ V\|H + Cao độ Min\|Cách đầu bảng, checkbox, CTA 2×2; phải mẫu bảng (STT/Nội dung/Cao chữ/Cao hàng, không Layer trên lưới). Z luôn 20 m; chữ thước/MSS=12; luôn MSS + đầu bảng + thước trái; ByLayer. **Cách đầu bảng** = khoảng ngang thước→đất. KC 100m / khoảng néo / hướng ADS / chữ thập. Batch nhiều tuyến `Y_min−50`. Mỗi lần vẽ chỉ điểm chèn; vẽ lại xóa bản cũ. Layer `iSurvey_TD_*` từ mẫu. `RAIMCD` chỉ rải khung in. Zero-Clutter đóng gói **1.8.18** (có từ 1.8.17) |
 | `ISURVEY_PROFILE_SHEETS` | **RAIMCD** | Rải khung mặt cắt dọc đã vẽ: chọn góc dưới-trái hàng cuối. Tỷ lệ `1/500; 1/5000` (hoặc `1/200; 1/2000`), không tăng khổ chỉ vì mặt cắt cao. Cửa sổ là ô bản đồ của khối khung: A3 là 340 × 277 mm, mép phải dừng đúng vạch khung tên. Đoạn cao hơn khung được thêm tờ phía trên, cùng tỷ lệ; tờ dưới ghim dòng đã chọn ở đáy ô. Layout `MatCat_Doc`. Cuối hộp thoại: Tải file mẫu, Xuất file, Nhập file. Model không bị xóa |
 | `ISURVEY_ROUTE_PLOT` | **INTUYEN** | In layout `BanDo_Tuyen` hoặc `MatCat_Doc` đã rải. Hộp thoại: In màu (`acad.ctb`) hoặc In đen trắng (`monochrome.ctb`), chèn chữ ký DWG theo chức danh đã ghi trên khung, đóng mộc đỏ PNG. Chữ ký và mộc chỉ trên PDF. Rồi hỏi `1` khung đang chọn, `2` tất cả. Không dựng trang mới. In xong có nút Mở thư mục |

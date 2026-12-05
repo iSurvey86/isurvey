@@ -83,6 +83,10 @@
         <Command Local="GOMOHINH" Global="GOMOHINH" />
         <Command Local="ISURVEY_TERRAIN_CLEAR" Global="ISURVEY_TERRAIN_CLEAR" />
         <Command Local="XOATHANHPHAN" Global="XOATHANHPHAN" />
+        <Command Local="ISURVEY_TERRAIN_REMOVE" Global="ISURVEY_TERRAIN_REMOVE" />
+        <Command Local="XOAMO" Global="XOAMO" />
+        <Command Local="VEDONGMUC" Global="VEDONGMUC" />
+        <Command Local="ISURVEY_CONTOUR_DRAW" Global="ISURVEY_CONTOUR_DRAW" />
         <Command Local="ISURVEY_ROUTE_NEW" Global="ISURVEY_ROUTE_NEW" />
         <Command Local="TAOTUYEN" Global="TAOTUYEN" />
         <Command Local="ISURVEY_ROUTE_STATIONS" Global="ISURVEY_ROUTE_STATIONS" />
@@ -90,12 +94,16 @@
         <Command Local="XOACOC" Global="XOACOC" />
         <Command Local="ISURVEY_ROUTE_REVERSE" Global="ISURVEY_ROUTE_REVERSE" />
         <Command Local="DAODAUTUYEN" Global="DAODAUTUYEN" />
+        <Command Local="ISURVEY_ROUTE_REMOVE" Global="ISURVEY_ROUTE_REMOVE" />
+        <Command Local="XOATUYEN" Global="XOATUYEN" />
         <Command Local="ISURVEY_STATION_STYLE" Global="ISURVEY_STATION_STYLE" />
         <Command Local="THIETLAPCOC" Global="THIETLAPCOC" />
         <Command Local="ISURVEY_STATION_REMOVE" Global="ISURVEY_STATION_REMOVE" />
         <Command Local="ISURVEY_STATION_ADD" Global="ISURVEY_STATION_ADD" />
         <Command Local="THEMCOC" Global="THEMCOC" />
         <Command Local="ISURVEY_STATION_LIST" Global="ISURVEY_STATION_LIST" />
+        <Command Local="ISURVEY_PROFILE_REMOVE" Global="ISURVEY_PROFILE_REMOVE" />
+        <Command Local="XOAMCD" Global="XOAMCD" />
         <Command Local="BANGCOC" Global="BANGCOC" />
         <Command Local="ISURVEY_LOGOUT" Global="ISURVEY_LOGOUT" />
         <Command Local="ISURVEY_GENOTP" Global="ISURVEY_GENOTP" />
@@ -181,6 +189,10 @@
         <Command Local="GOMOHINH" Global="GOMOHINH" />
         <Command Local="ISURVEY_TERRAIN_CLEAR" Global="ISURVEY_TERRAIN_CLEAR" />
         <Command Local="XOATHANHPHAN" Global="XOATHANHPHAN" />
+        <Command Local="ISURVEY_TERRAIN_REMOVE" Global="ISURVEY_TERRAIN_REMOVE" />
+        <Command Local="XOAMO" Global="XOAMO" />
+        <Command Local="VEDONGMUC" Global="VEDONGMUC" />
+        <Command Local="ISURVEY_CONTOUR_DRAW" Global="ISURVEY_CONTOUR_DRAW" />
         <Command Local="ISURVEY_ROUTE_NEW" Global="ISURVEY_ROUTE_NEW" />
         <Command Local="TAOTUYEN" Global="TAOTUYEN" />
         <Command Local="ISURVEY_ROUTE_STATIONS" Global="ISURVEY_ROUTE_STATIONS" />
@@ -188,12 +200,16 @@
         <Command Local="XOACOC" Global="XOACOC" />
         <Command Local="ISURVEY_ROUTE_REVERSE" Global="ISURVEY_ROUTE_REVERSE" />
         <Command Local="DAODAUTUYEN" Global="DAODAUTUYEN" />
+        <Command Local="ISURVEY_ROUTE_REMOVE" Global="ISURVEY_ROUTE_REMOVE" />
+        <Command Local="XOATUYEN" Global="XOATUYEN" />
         <Command Local="ISURVEY_STATION_STYLE" Global="ISURVEY_STATION_STYLE" />
         <Command Local="THIETLAPCOC" Global="THIETLAPCOC" />
         <Command Local="ISURVEY_STATION_REMOVE" Global="ISURVEY_STATION_REMOVE" />
         <Command Local="ISURVEY_STATION_ADD" Global="ISURVEY_STATION_ADD" />
         <Command Local="THEMCOC" Global="THEMCOC" />
         <Command Local="ISURVEY_STATION_LIST" Global="ISURVEY_STATION_LIST" />
+        <Command Local="ISURVEY_PROFILE_REMOVE" Global="ISURVEY_PROFILE_REMOVE" />
+        <Command Local="XOAMCD" Global="XOAMCD" />
         <Command Local="BANGCOC" Global="BANGCOC" />
         <Command Local="ISURVEY_LOGOUT" Global="ISURVEY_LOGOUT" />
         <Command Local="ISURVEY_GENOTP" Global="ISURVEY_GENOTP" />
@@ -279,6 +295,10 @@
         <Command Local="GOMOHINH" Global="GOMOHINH" />
         <Command Local="ISURVEY_TERRAIN_CLEAR" Global="ISURVEY_TERRAIN_CLEAR" />
         <Command Local="XOATHANHPHAN" Global="XOATHANHPHAN" />
+        <Command Local="ISURVEY_TERRAIN_REMOVE" Global="ISURVEY_TERRAIN_REMOVE" />
+        <Command Local="XOAMO" Global="XOAMO" />
+        <Command Local="VEDONGMUC" Global="VEDONGMUC" />
+        <Command Local="ISURVEY_CONTOUR_DRAW" Global="ISURVEY_CONTOUR_DRAW" />
         <Command Local="ISURVEY_ROUTE_NEW" Global="ISURVEY_ROUTE_NEW" />
         <Command Local="TAOTUYEN" Global="TAOTUYEN" />
         <Command Local="ISURVEY_ROUTE_STATIONS" Global="ISURVEY_ROUTE_STATIONS" />
@@ -286,12 +306,16 @@
         <Command Local="XOACOC" Global="XOACOC" />
         <Command Local="ISURVEY_ROUTE_REVERSE" Global="ISURVEY_ROUTE_REVERSE" />
         <Command Local="DAODAUTUYEN" Global="DAODAUTUYEN" />
+        <Command Local="ISURVEY_ROUTE_REMOVE" Global="ISURVEY_ROUTE_REMOVE" />
+        <Command Local="XOATUYEN" Global="XOATUYEN" />
         <Command Local="ISURVEY_STATION_STYLE" Global="ISURVEY_STATION_STYLE" />
         <Command Local="THIETLAPCOC" Global="THIETLAPCOC" />
         <Command Local="ISURVEY_STATION_REMOVE" Global="ISURVEY_STATION_REMOVE" />
         <Command Local="ISURVEY_STATION_ADD" Global="ISURVEY_STATION_ADD" />
         <Command Local="THEMCOC" Global="THEMCOC" />
         <Command Local="ISURVEY_STATION_LIST" Global="ISURVEY_STATION_LIST" />
+        <Command Local="ISURVEY_PROFILE_REMOVE" Global="ISURVEY_PROFILE_REMOVE" />
+        <Command Local="XOAMCD" Global="XOAMCD" />
         <Command Local="BANGCOC" Global="BANGCOC" />
         <Command Local="ISURVEY_LOGOUT" Global="ISURVEY_LOGOUT" />
         <Command Local="ISURVEY_GENOTP" Global="ISURVEY_GENOTP" />

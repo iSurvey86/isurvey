@@ -17,6 +17,100 @@ public sealed class ProfileModule
     [CommandMethod("VEMCD")]
     public void DrawAlias() => Draw();
 
+    [CommandMethod("ISURVEY_PROFILE_REMOVE")]
+    public void RemoveCommand() => Remove();
+
+    [CommandMethod("XOAMCD")]
+    public void RemoveAlias() => Remove();
+
+    private static void Remove()
+    {
+        if (!AuthManager.EnsureAuthenticated("XOAMCD"))
+            return;
+        var doc = AcadApp.DocumentManager.MdiActiveDocument;
+        if (doc is null)
+            return;
+        var ed = doc.Editor;
+        if (doc.Database.TileMode == false)
+        {
+            ed.WriteMessage("\n[iSurvey] XOAMCD chỉ chạy trên Model Space.");
+            return;
+        }
+
+        var profiles = ProfileStore.Load(doc.Database);
+        if (profiles.Count == 0)
+        {
+            ed.WriteMessage("\n[iSurvey] Chưa có mặt cắt dọc để xóa.");
+            return;
+        }
+
+        var profile = ChooseProfile(ed, profiles);
+        if (profile is null)
+            return;
+
+        bool ok;
+        try
+        {
+            ok = iSurvey.UI.Account.DarkDialog.Confirm(
+                "iSurvey — Xóa mặt cắt dọc",
+                "Xóa «" + profile.Name + "»?"
+                + " Hình vẽ trên bản vẽ và mục Trắc dọc sẽ bị xóa.",
+                "Xóa mặt cắt",
+                "Hủy bỏ");
+        }
+        catch (System.Exception ex)
+        {
+            ed.WriteMessage("\n[iSurvey] Không mở được hộp thoại: " + ex.Message);
+            return;
+        }
+
+        if (!ok)
+        {
+            ed.WriteMessage("\n[iSurvey] Đã hủy xóa mặt cắt.");
+            return;
+        }
+
+        var name = profile.Name;
+        ProfileDrawService.EraseHandles(doc, profile.EntityHandles);
+        ProfileStore.Remove(doc.Database, profile.Id);
+        ed.WriteMessage("\n[iSurvey] Đã xóa mặt cắt «" + name + "».");
+        iSurvey.UI.Palette.SurveyPaletteManager.Reload();
+    }
+
+    private static ProfileRecord? ChooseProfile(Editor ed, List<ProfileRecord> profiles)
+    {
+        var pending = ProfileContext.TakeProfile();
+        if (!string.IsNullOrWhiteSpace(pending))
+        {
+            foreach (var p in profiles)
+            {
+                if (string.Equals(p.Id, pending, StringComparison.OrdinalIgnoreCase))
+                    return p;
+            }
+        }
+
+        if (profiles.Count == 1)
+            return profiles[0];
+
+        var options = new PromptKeywordOptions("\nChọn mặt cắt [");
+        for (var i = 0; i < profiles.Count; i++)
+        {
+            if (i > 0)
+                options.Message += "/";
+            options.Message += (i + 1) + "=" + profiles[i].Name;
+            options.Keywords.Add((i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        options.Message += "]";
+        options.AllowNone = false;
+        var picked = ed.GetKeywords(options);
+        if (picked.Status != PromptStatus.OK)
+            return null;
+        if (!int.TryParse(picked.StringResult, out var index) || index < 1 || index > profiles.Count)
+            return null;
+        return profiles[index - 1];
+    }
+
     private static void Draw()
     {
         if (!AuthManager.EnsureAuthenticated("VEMCD"))

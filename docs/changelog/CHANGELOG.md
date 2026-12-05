@@ -4,6 +4,22 @@
 
 Chưa bump. Gói UPD trên máy chủ vẫn là 1.8.26.
 
+### Vẽ đường đồng mức từ TIN
+
+- **VEDONGMUC** / **ISURVEY_CONTOUR_DRAW** / **DM** (nút Ribbon «Vẽ Đường Đồng Mức»): cắt đường đồng mức đầu ra từ lưới TIN (Marching Triangles, nối chuỗi, Chaikin tùy chọn). Hộp thoại: bước con, bội số đường cái, màu cái/con, độ dày nét cái/con, làm trơn, thay đường đã vẽ. Lớp `iSurvey_DongMuc_Con` / `iSurvey_DongMuc_Cai`. Khác `GHISODM` (gán cao độ đường đầu vào).
+- **TAOMOHINH** / **TAOTUYEN**: sau khi tạo, BANGIS tự mở.
+
+### Xuất DGN (C2D)
+
+- Hộp `DgnExportWindow`: phạm vi chính (Xuất toàn bộ / Chọn đối tượng); phiên bản V8/V7, Purge, ghi đè nằm trong **Tùy chọn bổ sung** thu gọn; bỏ ghi chú Seed trên hộp (seed vẫn tự resolve lúc xuất).
+
+### Xóa mô hình, tuyến và mặt cắt
+
+- **XOAMO** (`ISURVEY_TERRAIN_REMOVE`): xóa cả mô hình địa hình — Face TIN + bản ghi NOD. Điểm/đứt gãy/đồng mức/bao trên bản vẽ vẫn giữ. Tuyến đang gắn mô hình bị gỡ gắn. Palette: chuột phải mô hình → Xóa mô hình...
+- **XOATUYEN** (`ISURVEY_ROUTE_REMOVE`): xóa tuyến — cọc, MCD gắn, polyline tim, bản ghi. Palette: chuột phải tuyến → Xóa tuyến...
+- **XOAMCD** (`ISURVEY_PROFILE_REMOVE`): xóa mặt cắt dọc — hình vẽ + mục Trắc dọc. Palette: chuột phải mặt cắt → Xóa mặt cắt...
+- ERASE/Delete polyline tim: tự gỡ mục Tuyến (+ cọc + MCD gắn). ERASE toàn bộ hình MCD: tự gỡ bản ghi Trắc dọc.
+
 ### Tuyến và cọc
 
 - **XOACOC**: hỏi `[Chon/Tatca] <Chon>`. Chon: chọn từng gạch hoặc chữ cọc trên bình đồ, hoặc đường dóng cọc trên MCD; Enter để xong. Tatca: xóa toàn bộ cọc của một tuyến. Palette có hai mục «Xóa một cọc...» (chọn từng cọc) và «Xóa hết cọc» (Tatca). Đã bỏ `XOACOC1` và `ISURVEY_ROUTE_CLEAR_STATIONS`.

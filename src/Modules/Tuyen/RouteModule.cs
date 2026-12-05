@@ -31,6 +31,12 @@ public sealed class RouteModule
     [CommandMethod("DAODAUTUYEN")]
     public void ReverseAlias() => Reverse();
 
+    [CommandMethod("ISURVEY_ROUTE_REMOVE")]
+    public void RemoveRouteCommand() => RemoveRoute();
+
+    [CommandMethod("XOATUYEN")]
+    public void RemoveRouteAlias() => RemoveRoute();
+
     [CommandMethod("ISURVEY_STATION_STYLE")]
     public void StationStyleCommand() => StationStyle();
 
@@ -195,7 +201,7 @@ public sealed class RouteModule
             + ") → cuối (" + endPt.X.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)
             + ", " + endPt.Y.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + ")"
             + (reversed.Value ? " (đảo so với chiều vẽ)." : "."));
-        SurveyPaletteManager.Reload();
+        SurveyPaletteManager.Show();
     }
 
     private static void Stations()
@@ -283,6 +289,60 @@ public sealed class RouteModule
             "\n[iSurvey] Đã đảo đầu tuyến \"" + route.Name + "\". "
             + (nowReversed ? "Lý trình tăng ngược chiều vẽ polyline." : "Lý trình tăng theo chiều vẽ polyline.")
             + " Cọc cũ đã xóa — hãy phát sinh cọc lại. Sau khi vẽ MCD cũng đảo lại bằng lệnh này nếu cần.");
+        SurveyPaletteManager.Reload();
+    }
+
+    private static void RemoveRoute()
+    {
+        if (!AuthManager.EnsureAuthenticated("XOATUYEN"))
+            return;
+        var doc = AcadApp.DocumentManager.MdiActiveDocument;
+        if (doc is null || !ModelSpace(doc.Editor))
+            return;
+        var route = RouteService.Choose(doc.Editor, doc.Database);
+        if (route is null)
+            return;
+
+        var stationCount = route.Stations?.Count ?? 0;
+        var profileCount = 0;
+        try
+        {
+            profileCount = ProfileStore.Load(doc.Database)
+                .Count(p => string.Equals(p.RouteId, route.Id, StringComparison.OrdinalIgnoreCase));
+        }
+        catch
+        {
+            // bỏ qua
+        }
+
+        var detail = "Xóa tuyến \"" + route.Name + "\"?"
+            + (stationCount > 0 ? " " + stationCount + " cọc sẽ bị xóa." : "")
+            + (profileCount > 0 ? " " + profileCount + " mặt cắt dọc gắn tuyến sẽ bị xóa." : "")
+            + " Polyline tim trên bản vẽ cũng bị xóa.";
+        bool ok;
+        try
+        {
+            ok = iSurvey.UI.Account.DarkDialog.Confirm(
+                "iSurvey — Xóa tuyến",
+                detail,
+                "Xóa tuyến",
+                "Hủy bỏ");
+        }
+        catch (System.Exception ex)
+        {
+            doc.Editor.WriteMessage("\n[iSurvey] Không mở được hộp thoại: " + ex.Message);
+            return;
+        }
+
+        if (!ok)
+        {
+            doc.Editor.WriteMessage("\n[iSurvey] Đã hủy xóa tuyến.");
+            return;
+        }
+
+        var name = route.Name;
+        RouteService.DeleteRoute(doc, route, erasePolyline: true);
+        doc.Editor.WriteMessage("\n[iSurvey] Đã xóa tuyến \"" + name + "\".");
         SurveyPaletteManager.Reload();
     }
 

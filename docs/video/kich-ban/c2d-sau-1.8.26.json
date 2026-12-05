@@ -1,0 +1,8 @@
+{
+  "id": "c2d-sau-1.8.26",
+  "title": "Xuất CAD sang DGN (C2D) phiên bản sau 1.8.26",
+  "command": "C2D",
+  "version": "sau-1.8.26",
+  "status": "Chưa quay",
+  "script": "c2d-sau-1.8.26.md"
+}

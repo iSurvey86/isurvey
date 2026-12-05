@@ -40,8 +40,9 @@ public sealed class UavModule
     [CommandMethod("ISURVEY_UAV_DEM")]
     public void DemStub() => Stub("ISURVEY_UAV_DEM");
 
+    /// <summary>Nút Ribbon cũ — chuyển sang vẽ đồng mức từ TIN.</summary>
     [CommandMethod("ISURVEY_UAV_CONTOUR")]
-    public void ContourStub() => Stub("ISURVEY_UAV_CONTOUR");
+    public void ContourStub() => Modules.Terrain.TerrainModule.ContourDraw();
 
     [CommandMethod("ISURVEY_UAV_CRS")]
     public void CrsStub() => Stub("ISURVEY_UAV_CRS");

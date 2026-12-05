@@ -247,8 +247,20 @@ foreach ($part in $parts) {
     $sections.Add($sb.ToString().TrimEnd() + "`n")
 }
 
+# Muc chua bump — viet tay cho nguoi dung (khong copy CHANGELOG ky thuat).
+$unpublished = @(
+    "VEDONGMUC / DM: vẽ đường đồng mức cái–con từ lưới TIN (bước, màu, độ dày nét, làm trơn, thay đường đã vẽ).",
+    "C2D: hộp xuất DGN gọn hơn — phạm vi xuất; tùy chọn V8/V7, Purge, ghi đè nằm trong Tùy chọn bổ sung.",
+    "XOAMO / XOATUYEN / XOAMCD: xóa mô hình, tuyến hoặc mặt cắt từ BANGIS; ERASE polyline tim / hình MCD cũng tự gỡ bản ghi.",
+    "TAOMOHINH / TAOTUYEN: sau khi tạo, bảng BANGIS tự mở."
+)
+
 $out = New-Object System.Text.StringBuilder
 [void]$out.AppendLine("# Tính năng mới")
+[void]$out.AppendLine()
+[void]$out.AppendLine("## Sau 1.8.26 (chưa phát hành)")
+[void]$out.AppendLine()
+foreach ($b in $unpublished) { [void]$out.AppendLine("- $b") }
 [void]$out.AppendLine()
 foreach ($s in $sections) { [void]$out.AppendLine($s.TrimEnd()); [void]$out.AppendLine() }
 

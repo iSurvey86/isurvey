@@ -139,34 +139,43 @@ internal static class ProfileDrawService
             + " m. Sau khi bấm Vẽ, chỉ điểm chèn góc dưới-trái cột tên trên Model.";
     }
 
-    public static void EraseHandles(Document doc, IReadOnlyList<string> handles)
+    public static void EraseHandles(Document doc, IReadOnlyList<string> handles, bool lockDocument = true)
     {
         if (handles is null || handles.Count == 0)
             return;
-        using (doc.LockDocument())
-        using (var tr = doc.TransactionManager.StartTransaction())
+        if (lockDocument)
         {
-            foreach (var text in handles)
-            {
-                if (string.IsNullOrWhiteSpace(text))
-                    continue;
-                try
-                {
-                    var handle = new Handle(Convert.ToInt64(text, 16));
-                    if (!doc.Database.TryGetObjectId(handle, out var id) || id.IsNull)
-                        continue;
-                    if (tr.GetObject(id, OpenMode.ForWrite, true) is not Entity ent || ent.IsErased)
-                        continue;
-                    ent.Erase(true);
-                }
-                catch
-                {
-                    // bỏ handle hỏng
-                }
-            }
-
-            tr.Commit();
+            using (doc.LockDocument())
+                EraseHandlesCore(doc, handles);
+            return;
         }
+
+        EraseHandlesCore(doc, handles);
+    }
+
+    private static void EraseHandlesCore(Document doc, IReadOnlyList<string> handles)
+    {
+        using var tr = doc.TransactionManager.StartTransaction();
+        foreach (var text in handles)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                continue;
+            try
+            {
+                var handle = new Handle(Convert.ToInt64(text, 16));
+                if (!doc.Database.TryGetObjectId(handle, out var id) || id.IsNull)
+                    continue;
+                if (tr.GetObject(id, OpenMode.ForWrite, true) is not Entity ent || ent.IsErased)
+                    continue;
+                ent.Erase(true);
+            }
+            catch
+            {
+                // bỏ handle hỏng
+            }
+        }
+
+        tr.Commit();
     }
 
     public static ProfileRecord Draw(

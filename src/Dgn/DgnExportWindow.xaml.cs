@@ -26,14 +26,12 @@ public partial class DgnExportWindow : Window
     {
         if (_selectedCount > 0)
         {
-            SelectedInfo.Text = $"Đang chọn {_selectedCount} đối tượng.";
             if (DgnExportOptions.ParseScope(_settings.DgnExportScope) == DgnExportScope.Selected)
                 RbSelected.IsChecked = true;
         }
         else
         {
             RbSelected.IsEnabled = false;
-            SelectedInfo.Text = "Chưa chọn đối tượng nào — hãy chọn trước rồi gõ lại lệnh C2D để dùng mục này.";
         }
 
         if (DgnExportOptions.ParseVersion(_settings.DgnExportVersion) == DgnExportVersion.V7)
@@ -43,24 +41,31 @@ public partial class DgnExportWindow : Window
 
         ChkPurge.IsChecked = _settings.DgnExportPurge;
         ChkOverwrite.IsChecked = _settings.DgnExportOverwrite;
-        UpdateSeedInfo();
+        UpdateOptionsSummary();
     }
 
     private DgnExportVersion SelectedVersion => RbV7.IsChecked == true ? DgnExportVersion.V7 : DgnExportVersion.V8;
 
-    private void Version_Changed(object sender, RoutedEventArgs e) => UpdateSeedInfo();
-
-    private void UpdateSeedInfo()
+    private void BtnToggleOptions_Click(object sender, RoutedEventArgs e)
     {
-        if (SeedInfo is null)
+        var open = OptionsPanel.Visibility != Visibility.Visible;
+        OptionsPanel.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
+        OptionsArrow.Text = open ? "▾" : "▸";
+        OptionsSummary.Visibility = open ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void Options_Changed(object sender, RoutedEventArgs e) => UpdateOptionsSummary();
+
+    private void UpdateOptionsSummary()
+    {
+        // Checked/Unchecked chạy lúc InitializeComponent — field sau trong XAML còn null.
+        if (OptionsSummary is null || ChkPurge is null || ChkOverwrite is null || RbV7 is null)
             return;
 
-        var version = SelectedVersion;
-        var seed = DgnSeedLocator.Resolve(
-            version, version == DgnExportVersion.V7 ? _settings.DgnExportSeedV7 : _settings.DgnExportSeedV8);
-        SeedInfo.Text = seed is null
-            ? "⚠ Không tìm thấy file Seed phù hợp"
-            : "Seed: " + seed.Source;
+        var ver = SelectedVersion == DgnExportVersion.V7 ? "V7" : "V8";
+        var purge = ChkPurge.IsChecked == true ? "Purge" : "Không Purge";
+        var overwrite = ChkOverwrite.IsChecked == true ? "Ghi đè" : "Hỏi ghi đè";
+        OptionsSummary.Text = ver + " · " + purge + " · " + overwrite;
     }
 
     private void BtnExport_Click(object sender, RoutedEventArgs e)

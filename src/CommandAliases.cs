@@ -9,6 +9,7 @@ using iSurvey.Modules.Scan;
 using iSurvey.Modules.Tuyen;
 using iSurvey.Modules.Ai;
 using iSurvey.Modules.Frame;
+using iSurvey.Modules.Terrain;
 using iSurvey.Modules.Uav;
 using iSurvey.Modules.DiemDo;
 using iSurvey.UI.Palette;
@@ -95,7 +96,7 @@ public sealed class CommandAliases
     public void AliasUavDem() => _uav.DemStub();
 
     [CommandMethod("DM")]
-    public void AliasUavContour() => _uav.ContourStub();
+    public void AliasContourDraw() => TerrainModule.ContourDraw();
 
     [CommandMethod("HT")]
     public void AliasUavCrs() => _uav.CrsStub();

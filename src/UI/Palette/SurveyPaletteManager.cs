@@ -19,6 +19,16 @@ internal static class SurveyPaletteManager
 
     public static void Reload() => LoadCurrent();
 
+    /// <summary>Mở bảng BANGIS (nếu đang ẩn) và nạp lại dữ liệu bản vẽ hiện hành.</summary>
+    public static void Show()
+    {
+        Ensure();
+        if (_set is null)
+            return;
+        _set.Visible = true;
+        LoadCurrent();
+    }
+
     public static void Toggle()
     {
         Ensure();

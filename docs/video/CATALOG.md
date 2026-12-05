@@ -31,9 +31,14 @@ Một dòng là một video. Video cũ giữ lại khi có bản mới của cù
 | THIETLAPCOC | Thiết lập kiểu cọc | 1.8.16 | Chưa quay | |
 | THEMCOC | Thêm một cọc (bình đồ hoặc MCD) | Sau 1.8.26 | Chưa quay | |
 | XOACOC | Xóa cọc (chọn từng cọc; Tatca xóa hết) | Sau 1.8.26 | Chưa quay | |
+| XOAMO | Xóa mô hình địa hình | Sau 1.8.26 | Chưa quay | |
+| XOATUYEN | Xóa tuyến | Sau 1.8.26 | Chưa quay | |
+| XOAMCD | Xóa mặt cắt dọc | Sau 1.8.26 | Chưa quay | |
 | BANGCOC | Danh sách cọc | 1.8.16 | Chưa quay | |
 | GOC | Đánh góc tuyến (né tim + xuất mô tả txt) | 1.8.17 | Chưa quay | |
 | DUOITUYEN | Duỗi thẳng tuyến (tim nét đứt) | 1.8.17 | Chưa quay | |
+| VEDONGMUC | Vẽ đường đồng mức từ TIN | 1.8.26 | Chưa quay | |
+| C2D | Xuất CAD sang DGN (phạm vi + tùy chọn bổ sung) | Sau 1.8.26 | Chưa quay | |
 
 Kịch bản: `docs/video/kich-ban/`.
 

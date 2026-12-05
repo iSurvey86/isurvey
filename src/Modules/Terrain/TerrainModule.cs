@@ -50,6 +50,13 @@ public sealed class TerrainModule
     [CommandMethod("ISURVEY_GAN_CAO_DO_PLINE")]
     public void ContourElevInternal() => ContourElev();
 
+    /// <summary>Vẽ đường đồng mức đầu ra từ TIN đã xây.</summary>
+    [CommandMethod("VEDONGMUC")]
+    public void ContourDrawAlias() => ContourDraw();
+
+    [CommandMethod("ISURVEY_CONTOUR_DRAW")]
+    public void ContourDrawCommand() => ContourDraw();
+
     [CommandMethod("ISURVEY_TERRAIN_DETACH")]
     public void DetachCommand() => Detach();
 
@@ -61,6 +68,12 @@ public sealed class TerrainModule
 
     [CommandMethod("XOATHANHPHAN")]
     public void ClearAlias() => Clear();
+
+    [CommandMethod("ISURVEY_TERRAIN_REMOVE")]
+    public void RemoveModelCommand() => RemoveModel();
+
+    [CommandMethod("XOAMO")]
+    public void RemoveModelAlias() => RemoveModel();
 
     private static void New()
     {
@@ -105,7 +118,7 @@ public sealed class TerrainModule
         };
         TerrainStore.Save(doc.Database, model);
         doc.Editor.WriteMessage("\n[iSurvey] Đã tạo mô hình \"" + model.Name + "\". Hãy thêm điểm, đứt gãy hoặc đồng mức, và đường bao, rồi xây dựng.");
-        SurveyPaletteManager.Reload();
+        SurveyPaletteManager.Show();
     }
 
     private static void Add()
@@ -185,6 +198,76 @@ public sealed class TerrainModule
         catch (System.Exception ex)
         {
             doc.Editor.WriteMessage("\n[iSurvey] Không gán cao độ được: " + ex.Message);
+        }
+    }
+
+    /// <summary>Vẽ đường đồng mức đầu ra từ TIN. Gọi từ VEDONGMUC / DM / Ribbon.</summary>
+    public static void ContourDraw()
+    {
+        if (!AuthManager.EnsureAuthenticated("VEDONGMUC"))
+            return;
+        var doc = AcadApp.DocumentManager.MdiActiveDocument;
+        if (doc is null || !ModelSpace(doc.Editor))
+            return;
+
+        var model = TerrainService.Choose(doc.Editor, doc.Database);
+        if (model is null)
+            return;
+
+        ContourDrawOptions? options;
+        try
+        {
+            var suggest = SuggestInterval(doc, model);
+            options = ContourDrawWindow.Prompt(model.Name, model.TriangleCount, suggest);
+        }
+        catch (System.Exception ex)
+        {
+            doc.Editor.WriteMessage("\n[iSurvey] Không mở được hộp thoại: " + ex.Message);
+            return;
+        }
+
+        if (options is null)
+        {
+            doc.Editor.WriteMessage("\n[iSurvey] Đã hủy vẽ đường đồng mức.");
+            return;
+        }
+
+        try
+        {
+            ContourDrawService.Draw(doc, model, options);
+            ActivityLogger.Result("VEDONGMUC", "đã vẽ đồng mức từ " + model.Name);
+        }
+        catch (System.Exception ex)
+        {
+            doc.Editor.WriteMessage("\n[iSurvey] Không vẽ được đường đồng mức: " + ex.Message);
+        }
+    }
+
+    private static double SuggestInterval(Autodesk.AutoCAD.ApplicationServices.Document doc, TerrainRecord model)
+    {
+        try
+        {
+            var tris = TerrainService.LoadTinTriangles(doc, model);
+            if (tris.Count == 0)
+                return 0.5;
+            var zMin = double.PositiveInfinity;
+            var zMax = double.NegativeInfinity;
+            foreach (var tri in tris)
+            {
+                zMin = Math.Min(zMin, Math.Min(tri.A.Z, Math.Min(tri.B.Z, tri.C.Z)));
+                zMax = Math.Max(zMax, Math.Max(tri.A.Z, Math.Max(tri.B.Z, tri.C.Z)));
+            }
+
+            var span = zMax - zMin;
+            if (span < 5)
+                return 0.5;
+            if (span < 20)
+                return 1.0;
+            return 5.0;
+        }
+        catch
+        {
+            return 0.5;
         }
     }
 
@@ -301,6 +384,50 @@ public sealed class TerrainModule
         doc.Editor.WriteMessage(
             "\n[iSurvey] Đã gỡ " + removed.ToString("N0") + " " + label
             + " khỏi \"" + model.Name + "\". Đối tượng trên bản vẽ vẫn giữ.");
+        SurveyPaletteManager.Reload();
+    }
+
+    private static void RemoveModel()
+    {
+        if (!AuthManager.EnsureAuthenticated("XOAMO"))
+            return;
+        var doc = AcadApp.DocumentManager.MdiActiveDocument;
+        if (doc is null || !ModelSpace(doc.Editor))
+            return;
+        var model = TerrainService.Choose(doc.Editor, doc.Database);
+        if (model is null)
+            return;
+
+        var meshNote = model.TriangleCount > 0
+            ? " Lưới TIN (" + model.TriangleCount.ToString("N0") + " tam giác) sẽ bị xóa."
+            : "";
+        bool ok;
+        try
+        {
+            ok = DarkDialog.Confirm(
+                "iSurvey — Xóa mô hình",
+                "Xóa mô hình \"" + model.Name + "\" khỏi bản vẽ?"
+                + meshNote
+                + " Điểm, đứt gãy, đồng mức và đường bao trên bản vẽ vẫn giữ."
+                + " Tuyến đang gắn mô hình này sẽ bị gỡ gắn.",
+                "Xóa mô hình",
+                "Hủy bỏ");
+        }
+        catch (System.Exception ex)
+        {
+            doc.Editor.WriteMessage("\n[iSurvey] Không mở được hộp thoại: " + ex.Message);
+            return;
+        }
+
+        if (!ok)
+        {
+            doc.Editor.WriteMessage("\n[iSurvey] Đã hủy xóa mô hình.");
+            return;
+        }
+
+        var name = model.Name;
+        TerrainService.DeleteModel(doc, model);
+        doc.Editor.WriteMessage("\n[iSurvey] Đã xóa mô hình \"" + name + "\".");
         SurveyPaletteManager.Reload();
     }
 

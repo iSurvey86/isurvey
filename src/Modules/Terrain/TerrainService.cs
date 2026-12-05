@@ -333,6 +333,51 @@ public static class TerrainService
     public static void DropMesh(Autodesk.AutoCAD.ApplicationServices.Document doc, TerrainRecord model) =>
         InvalidateMesh(doc, model);
 
+    /// <summary>
+    /// Xóa toàn bộ mô hình: Face TIN + bản ghi NOD. Điểm/đứt gãy/đồng mức/bao trên bản vẽ giữ nguyên.
+    /// Tuyến đang gắn mô hình này được gỡ TerrainId.
+    /// </summary>
+    public static void DeleteModel(Autodesk.AutoCAD.ApplicationServices.Document doc, TerrainRecord model)
+    {
+        if (doc is null || model is null)
+            return;
+
+        using (doc.LockDocument())
+        using (var tr = doc.Database.TransactionManager.StartTransaction())
+        {
+            EraseFaces(tr, doc, model.Id);
+            tr.Commit();
+        }
+
+        TerrainStore.Remove(doc.Database, model.Id);
+        iSurvey.Modules.Tuyen.RouteDynamicUpdater.InvalidateTinCache(doc.Database);
+
+        // Gỡ gắn mô hình khỏi tuyến (không xóa tuyến).
+        try
+        {
+            foreach (var route in iSurvey.Modules.Tuyen.RouteStore.Load(doc.Database))
+            {
+                if (!string.Equals(route.TerrainId, model.Id, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                route.TerrainId = "";
+                iSurvey.Modules.Tuyen.RouteStore.Save(doc.Database, route);
+            }
+        }
+        catch
+        {
+            // bỏ qua nếu không đọc được tuyến
+        }
+
+        try
+        {
+            doc.Editor.Regen();
+        }
+        catch
+        {
+            // bỏ qua
+        }
+    }
+
     public static int CountKind(TerrainRecord model, string kind) =>
         kind switch
         {

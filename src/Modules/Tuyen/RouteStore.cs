@@ -87,6 +87,32 @@ public static class RouteStore
         tr.Commit();
     }
 
+    /// <summary>Xóa bản ghi tuyến khỏi NOD.</summary>
+    public static bool Remove(Database db, string id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return false;
+        RouteDynamicUpdater.InvalidateRouteCache(db);
+        using var tr = db.TransactionManager.StartTransaction();
+        var nod = (DBDictionary)tr.GetObject(db.NamedObjectsDictionaryId, OpenMode.ForRead);
+        if (!nod.Contains(DictName))
+        {
+            tr.Commit();
+            return false;
+        }
+
+        var dict = (DBDictionary)tr.GetObject(nod.GetAt(DictName), OpenMode.ForWrite);
+        if (!dict.Contains(id))
+        {
+            tr.Commit();
+            return false;
+        }
+
+        dict.Remove(id);
+        tr.Commit();
+        return true;
+    }
+
     private static DBDictionary EnsureDict(Transaction tr, Database db)
     {
         var nod = (DBDictionary)tr.GetObject(db.NamedObjectsDictionaryId, OpenMode.ForRead);

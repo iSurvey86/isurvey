@@ -435,7 +435,7 @@ public static class RibbonBuilder
             dropdown:
             [
                 new Btn("Vẽ Đường Đồng Mức", "ISURVEY_UAV_CONTOUR", RibbonIcons.UavContour, true,
-                    "Nội suy đường đồng mức từ DEM (đang phát triển)"),
+                    "Vẽ đường đồng mức từ lưới TIN (VEDONGMUC)"),
                 new Btn("Hệ Tọa Độ UAV", "ISURVEY_UAV_CRS", RibbonIcons.UavCrs, true,
                     "Thiết lập hệ tọa độ ảnh / DEM UAV (đang phát triển)")
             ]));

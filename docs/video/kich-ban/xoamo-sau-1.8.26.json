@@ -1,0 +1,7 @@
+{
+  "command": "XOAMO",
+  "title": "Xóa mô hình địa hình (sau 1.8.26, chưa bump)",
+  "version": "sau 1.8.26",
+  "status": "Chưa quay",
+  "steps": ["XOAMO hoặc chuột phải mô hình → Xóa mô hình...", "Xác nhận", "Mô hình và TIN biến mất; điểm trên bản vẽ vẫn giữ"]
+}

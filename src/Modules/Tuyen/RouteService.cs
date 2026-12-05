@@ -381,6 +381,85 @@ public static class RouteService
         return count;
     }
 
+    /// <summary>
+    /// Xóa tuyến: cọc, MCD gắn tuyến, bản ghi NOD. Có thể xóa luôn polyline tim nếu còn trên bản vẽ.
+    /// Một lần LockDocument — an toàn khi gọi từ Idle (tránh eLockViolation).
+    /// </summary>
+    public static void DeleteRoute(
+        Autodesk.AutoCAD.ApplicationServices.Document doc,
+        RouteRecord route,
+        bool erasePolyline)
+    {
+        if (doc is null || route is null)
+            return;
+
+        List<ProfileRecord> profiles;
+        try
+        {
+            profiles = ProfileStore.Load(doc.Database)
+                .Where(p => string.Equals(p.RouteId, route.Id, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+        catch
+        {
+            profiles = new List<ProfileRecord>();
+        }
+
+        using (doc.LockDocument())
+        {
+            foreach (var profile in profiles)
+            {
+                try
+                {
+                    ProfileDrawService.EraseHandles(doc, profile.EntityHandles, lockDocument: false);
+                    ProfileStore.Remove(doc.Database, profile.Id);
+                }
+                catch
+                {
+                    // bỏ qua MCD hỏng
+                }
+            }
+
+            using (var tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                EraseStationEntities(tr, doc, route);
+                if (erasePolyline && !string.IsNullOrWhiteSpace(route.PolylineHandle))
+                {
+                    try
+                    {
+                        var handle = new Handle(Convert.ToInt64(route.PolylineHandle.Trim(), 16));
+                        if (doc.Database.TryGetObjectId(handle, out var id)
+                            && !id.IsNull
+                            && id.IsValid
+                            && !id.IsErased
+                            && tr.GetObject(id, OpenMode.ForWrite, true) is Entity ent
+                            && !ent.IsErased)
+                        {
+                            ent.Erase();
+                        }
+                    }
+                    catch
+                    {
+                        // polyline đã mất hoặc handle hỏng
+                    }
+                }
+
+                tr.Commit();
+            }
+
+            RouteStore.Remove(doc.Database, route.Id);
+        }
+
+        try
+        {
+            doc.Editor.Regen();
+        }
+        catch
+        {
+            // bỏ qua
+        }
+    }
+
     public static RouteRecord? FindById(Database db, string id)
     {
         if (string.IsNullOrWhiteSpace(id))

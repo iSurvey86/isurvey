@@ -5,6 +5,65 @@
 
 ---
 
+## 2026-12-05 — VEDONGMUC + C2D UI + XOAMO/XOATUYEN/XOAMCD (sau 1.8.26, chưa bump)
+
+**Máy / ngữ cảnh:** Cursor — máy văn phòng, Civil 3D 2026. Cuối phiên đầy đủ. **Không bump.** Gói UPD vẫn 1.8.26.
+
+### Đã làm
+
+- **VEDONGMUC** / `DM` / Ribbon: vẽ đồng mức đầu ra từ TIN (bước, màu, độ dày, làm trơn, thay đường cũ).
+- **C2D**: hộp phạm vi + Tùy chọn bổ sung; sửa NRE Init; bỏ Seed trên UI.
+- **XOAMO / XOATUYEN / XOAMCD** + ERASE tự dọn BANGIS (phiên sáng cùng ngày).
+- **TAOMOHINH / TAOTUYEN**: tự mở BANGIS.
+- Docs: README, CHANGELOG, catalog, video Chưa quay; HDSD ksnpsc + ảnh hộp.
+
+### Việc tiếp
+
+- [ ] Thử VEDONGMUC trên dongmuc1 đã XAYMOHINH và Save.
+- [ ] Bump / phát hành khi được yêu cầu.
+- [ ] Quay video khi được yêu cầu «làm video».
+
+### Câu mở phiên sau
+
+```text
+git pull, đọc handoff đầu. Sau 1.8.26 chưa bump: VEDONGMUC (đồng mức từ TIN), C2D UI mới, XOAMO/XOATUYEN/XOAMCD. Tiếp: thử VEDONGMUC trên Civil có TIN, hoặc bump khi được yêu cầu.
+```
+
+Lưu trữ ngày: [2026-12-05-vedongmuc-c2d-xoa.md](./2026-12-05-vedongmuc-c2d-xoa.md).
+
+---
+
+## 2026-12-05 — XOAMO / XOATUYEN / XOAMCD + tự dọn khi ERASE (sau 1.8.26, chưa bump)
+
+**Máy / ngữ cảnh:** Cursor — máy văn phòng, Civil 3D 2026. **Không bump.**
+
+### Đã làm
+
+- **XOAMO** (`ISURVEY_TERRAIN_REMOVE`): xóa cả mô hình (TIN Face + NOD). Điểm/đường trên bản vẽ giữ. Tuyến gắn mô hình bị gỡ gắn. Palette: Xóa mô hình...
+- **XOATUYEN** (`ISURVEY_ROUTE_REMOVE`): xóa tuyến (cọc + MCD gắn + polyline tim + NOD). Palette: Xóa tuyến...
+- **XOAMCD** (`ISURVEY_PROFILE_REMOVE`): xóa hình MCD + bản ghi Trắc dọc. Palette: Xóa mặt cắt...
+- **Tự dọn:** ERASE polyline tim → gỡ Tuyến (+ cọc + MCD gắn). ERASE toàn bộ entity MCD → gỡ Trắc dọc. Reload BANGIS.
+- Catalog, README, CHANGELOG (mục chưa phát hành), kịch bản video Chưa quay.
+
+### Đã thử trên Civil 3D 2026 (bản sao, không lưu gốc)
+
+- `dongmuc1_test_xoa.dwg`: Idle tự gỡ MCD; `XOAMO` xác nhận và xóa Face TIN.
+- `dongmuc1_test_xoatuyen.dwg`: lần đầu `eLockViolation` khi gỡ tuyến từ Idle — đã sửa một lần `LockDocument` trong `DeleteRoute`. Mở lại: báo «Đã gỡ tuyến Tuyến 2 khỏi BANGIS (polyline tim đã bị xóa)».
+
+### Việc tiếp
+
+- [ ] Mở `dongmuc1.dwg` gốc sau khi nạp DLL mới: Tuyến mồ côi phải tự biến mất.
+- [ ] Thử XOATUYEN / XOAMCD trên bản còn đủ dữ liệu.
+- [ ] Bump khi được yêu cầu.
+
+### Câu mở phiên sau
+
+```text
+git pull, đọc handoff đầu. Sau 1.8.26 chưa bump: XOAMO / XOATUYEN / XOAMCD; ERASE polyline/MCD tự gỡ BANGIS. Tiếp: thử XOATUYEN trên Civil hoặc việc mới.
+```
+
+---
+
 ## 2026-12-04 — Tuyến/cọc: đổi tên XOACOC, đồng bộ đổi tuyến, ghi nhớ việc sau (sau 1.8.26, chưa bump)
 
 **Máy / ngữ cảnh:** Cursor — máy văn phòng, Civil 3D 2026. Cuối phiên đầy đủ. **Không bump.** Gói UPD đang 1.8.26; thay đổi ghi là «sau 1.8.26».
