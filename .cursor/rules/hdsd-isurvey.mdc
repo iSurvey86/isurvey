@@ -1,0 +1,10 @@
+# HDSD iSurvey (ksnpsc)
+
+Khi cập nhật hướng dẫn sử dụng plugin Civil: sửa bài trong repo **ksnpsc** `docs/hdsd/isurvey/`, ảnh ở `public/hdsd/isurvey/`. Mục lục: `src/lib/isurveyHdsdMeta.js`. Đồng bộ «Tính năng mới»: `deploy/sync-hdsd-tinh-nang-moi.ps1` (isurvey). Chi tiết văn phong và quy trình: `ksnpsc/docs/hdsd/README.md`.
+
+## Ảnh hộp thoại
+
+- Chụp thật trên Civil khi UI đổi. Không ảnh AI giả hộp.
+- Crop vừa khung hộp (Alt+Print Screen cửa sổ focus, hoặc cắt tương đương): chỉ title + nội dung + nút.
+- Không nền CAD, taskbar, viền đen / khoảng trống thừa quanh hộp (kể cả bóng đổ / vùng trong suốt WPF).
+- PNG, tên ngắn không dấu; trong markdown dùng `/hdsd/isurvey/…`.
