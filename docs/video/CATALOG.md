@@ -10,7 +10,9 @@ Một dòng là một video. Video cũ giữ lại khi có bản mới của cù
 | RAIMCD | Rải khung mặt cắt dọc | 1.8.16 | Chưa quay | |
 | UAVCLIP | Cắt ảnh UAV | 1.8.16 | Chưa quay | |
 | VEMCD | Vẽ mặt cắt dọc tự nhiên (Zero-Clutter: Z=20; chữ thước=12; CTA 2×2; lưới không Layer; batch Y_min−50) | 1.8.17 | Chưa quay | |
-| VEMCN | Vẽ mặt cắt ngang tự nhiên (cọc/Km + hoa thị + đầu bảng; lưới 1×1/2×2/4×4; ±25 m; H/V 100/100) | sau 1.8.26 | Chưa quay | |
+| VEMCN | Vẽ mặt cắt ngang tự nhiên (hoa thị ADS giữa trục; đầu bảng thưa; cột×hàng; MSS cố định ô) | 1.8.27 | Chưa quay | |
+| SUATN | Sửa / cập nhật mặt cắt ngang đã vẽ (xóa handle cũ → vẽ lại; tùy đổi vị trí) | 1.8.27 | Chưa quay | |
+| XOATN | Xóa mặt cắt ngang (hình vẽ + NOD) | 1.8.27 | Chưa quay | |
 | VEMCD | Vẽ mặt cắt dọc tự nhiên (Zero-Clutter đóng gói 1.8.18) | 1.8.18 | Chưa quay | |
 | UPD | Kiểm tra cập nhật (tự hỏi khi mở Civil) | 1.8.19 | Chưa quay | |
 | UPD | Kiểm tra cập nhật (notes theo máy, tối đa 5, mới nhất trước; không tự mở Civil sau cài) | 1.8.26 | Chưa quay | |

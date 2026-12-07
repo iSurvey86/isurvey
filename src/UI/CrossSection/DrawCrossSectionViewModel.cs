@@ -120,19 +120,31 @@ public sealed class DrawCrossSectionViewModel : INotifyPropertyChanged
     private string _rightWidthText = "25";
     private string _sampleStepText = "1";
     private string _verticalScaleText = "100";
-    private string _horizontalScaleText = "100";
-    private string _datumText = "";
-    private bool _autoDatum = true;
-    private int _gridSize = 2;
+    private string _horizontalScaleText = "1000";
+    private string _datumText = "0";
+    private string _gridColumnsText = "3";
+    private string _gridRowsText = "4";
     private string _cellGapXText = "50";
     private string _cellGapYText = "40";
     private string _labelWidthText = "120";
-    private string _hint = "";
+    private string _textHeightText = "12";
+    private string _minGroundHeightText = "40";
+    private string _flagHeightText = "15";
+    private string _flagScaleText = "0.25";
+    private bool _drawFlag = true;
+    private bool _fillByRow = true;
+    private bool _relocate;
+    private string _optionsSummary = "";
     private CrossSectionBandRowVm? _selectedRow;
     private int _selectedRouteIndex;
 
-    public DrawCrossSectionViewModel(IReadOnlyList<RouteRecord> routes, string? preferredRouteId, CrossSectionOptions saved)
+    public DrawCrossSectionViewModel(
+        IReadOnlyList<RouteRecord> routes,
+        string? preferredRouteId,
+        CrossSectionOptions saved,
+        CrossSectionDialogMode mode = CrossSectionDialogMode.Draw)
     {
+        Mode = mode;
         Routes = routes.Where(r => r.Stations is { Count: > 0 }).ToList();
         if (Routes.Count == 0)
             Routes = routes.ToList();
@@ -141,19 +153,23 @@ public sealed class DrawCrossSectionViewModel : INotifyPropertyChanged
             RouteNames.Add(r.Name);
 
         CrossSectionSettingsStore.Normalize(saved);
-        _leftWidthText = saved.LeftWidthM.ToString(CultureInfo.InvariantCulture);
-        _rightWidthText = saved.RightWidthM.ToString(CultureInfo.InvariantCulture);
-        _sampleStepText = saved.SampleStepM.ToString(CultureInfo.InvariantCulture);
+        _leftWidthText = F(saved.LeftWidthM);
+        _rightWidthText = F(saved.RightWidthM);
+        _sampleStepText = F(saved.SampleStepM);
         _verticalScaleText = saved.VerticalScale.ToString(CultureInfo.InvariantCulture);
         _horizontalScaleText = saved.HorizontalScale.ToString(CultureInfo.InvariantCulture);
-        _autoDatum = saved.AutoDatum;
-        _datumText = saved.AutoDatum || double.IsNaN(saved.Datum)
-            ? ""
-            : saved.Datum.ToString(CultureInfo.InvariantCulture);
-        _gridSize = saved.GridSize is 1 or 2 or 4 ? saved.GridSize : 2;
-        _cellGapXText = saved.CellGapX.ToString(CultureInfo.InvariantCulture);
-        _cellGapYText = saved.CellGapY.ToString(CultureInfo.InvariantCulture);
-        _labelWidthText = saved.LabelWidth.ToString(CultureInfo.InvariantCulture);
+        _datumText = F(saved.Datum);
+        _gridColumnsText = saved.GridColumns.ToString(CultureInfo.InvariantCulture);
+        _gridRowsText = saved.GridRows.ToString(CultureInfo.InvariantCulture);
+        _cellGapXText = F(saved.CellGapX);
+        _cellGapYText = F(saved.CellGapY);
+        _labelWidthText = F(saved.LabelWidth);
+        _textHeightText = F(saved.TextHeight);
+        _minGroundHeightText = F(saved.MinGroundHeight);
+        _drawFlag = saved.DrawFlag;
+        _flagHeightText = F(saved.FlagHeight);
+        _flagScaleText = F(saved.FlagScale);
+        _fillByRow = saved.FillByRow;
 
         LoadRows(saved.Rows);
         Rows.CollectionChanged += Rows_CollectionChanged;
@@ -166,12 +182,12 @@ public sealed class DrawCrossSectionViewModel : INotifyPropertyChanged
             pick = Routes.FirstOrDefault(r => string.Equals(r.Id, saved.RouteId, StringComparison.OrdinalIgnoreCase));
         pick ??= Routes.FirstOrDefault();
         if (pick is not null)
-        {
             SelectedRouteIndex = Routes.IndexOf(pick);
-        }
 
-        UpdateHint();
+        UpdateOptionsSummary();
     }
+
+    public CrossSectionDialogMode Mode { get; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -190,24 +206,19 @@ public sealed class DrawCrossSectionViewModel : INotifyPropertyChanged
     public int SelectedRouteIndex
     {
         get => _selectedRouteIndex;
-        set
-        {
-            if (!Set(ref _selectedRouteIndex, value))
-                return;
-            UpdateHint();
-        }
+        set => Set(ref _selectedRouteIndex, value);
     }
 
     public string LeftWidthText
     {
         get => _leftWidthText;
-        set { if (Set(ref _leftWidthText, value)) UpdateHint(); }
+        set => Set(ref _leftWidthText, value);
     }
 
     public string RightWidthText
     {
         get => _rightWidthText;
-        set { if (Set(ref _rightWidthText, value)) UpdateHint(); }
+        set => Set(ref _rightWidthText, value);
     }
 
     public string SampleStepText
@@ -234,58 +245,99 @@ public sealed class DrawCrossSectionViewModel : INotifyPropertyChanged
         set => Set(ref _datumText, value);
     }
 
-    public bool AutoDatum
+    public string GridColumnsText
     {
-        get => _autoDatum;
-        set
-        {
-            if (Set(ref _autoDatum, value))
-                OnPropertyChanged(nameof(DatumEnabled));
-        }
+        get => _gridColumnsText;
+        set => Set(ref _gridColumnsText, value);
     }
 
-    public bool DatumEnabled => !_autoDatum;
-
-    public bool Grid1
+    public string GridRowsText
     {
-        get => _gridSize == 1;
-        set { if (value) SetGrid(1); }
+        get => _gridRowsText;
+        set => Set(ref _gridRowsText, value);
     }
 
-    public bool Grid2
+    public bool Relocate
     {
-        get => _gridSize == 2;
-        set { if (value) SetGrid(2); }
-    }
-
-    public bool Grid4
-    {
-        get => _gridSize == 4;
-        set { if (value) SetGrid(4); }
+        get => _relocate;
+        set => Set(ref _relocate, value);
     }
 
     public string CellGapXText
     {
         get => _cellGapXText;
-        set => Set(ref _cellGapXText, value);
+        set { if (Set(ref _cellGapXText, value)) UpdateOptionsSummary(); }
     }
 
     public string CellGapYText
     {
         get => _cellGapYText;
-        set => Set(ref _cellGapYText, value);
+        set { if (Set(ref _cellGapYText, value)) UpdateOptionsSummary(); }
     }
 
     public string LabelWidthText
     {
         get => _labelWidthText;
-        set => Set(ref _labelWidthText, value);
+        set { if (Set(ref _labelWidthText, value)) UpdateOptionsSummary(); }
     }
 
-    public string Hint
+    public string TextHeightText
     {
-        get => _hint;
-        private set => Set(ref _hint, value);
+        get => _textHeightText;
+        set { if (Set(ref _textHeightText, value)) UpdateOptionsSummary(); }
+    }
+
+    public string MinGroundHeightText
+    {
+        get => _minGroundHeightText;
+        set => Set(ref _minGroundHeightText, value);
+    }
+
+    public bool DrawFlag
+    {
+        get => _drawFlag;
+        set
+        {
+            if (Set(ref _drawFlag, value))
+                UpdateOptionsSummary();
+        }
+    }
+
+    public string FlagHeightText
+    {
+        get => _flagHeightText;
+        set { if (Set(ref _flagHeightText, value)) UpdateOptionsSummary(); }
+    }
+
+    public string FlagScaleText
+    {
+        get => _flagScaleText;
+        set { if (Set(ref _flagScaleText, value)) UpdateOptionsSummary(); }
+    }
+
+    public bool FillByRow
+    {
+        get => _fillByRow;
+        set
+        {
+            if (Set(ref _fillByRow, value))
+            {
+                OnPropertyChanged(nameof(FillByColumn));
+                UpdateOptionsSummary();
+            }
+        }
+    }
+
+    public bool FillByColumn
+    {
+        get => !_fillByRow;
+        set => FillByRow = !value;
+    }
+
+    public string OptionsSummary
+    {
+        get => _optionsSummary;
+        private set => Set(ref _optionsSummary, value);
     }
 
     public void AddRow()
@@ -355,30 +407,62 @@ public sealed class DrawCrossSectionViewModel : INotifyPropertyChanged
         if (!TryInt(VerticalScaleText, out var vs) || vs <= 0
             || !TryInt(HorizontalScaleText, out var hs) || hs <= 0)
         {
-            error = "Tỷ lệ H/V phải là số nguyên dương.";
+            error = "Tỷ lệ đứng/ngang phải là số nguyên dương.";
             return false;
         }
 
-        double datum = double.NaN;
-        if (!AutoDatum)
+        if (!TryDouble(DatumText, out var datum))
         {
-            if (!TryDouble(DatumText, out datum))
-            {
-                error = "Mức so sánh không hợp lệ.";
-                return false;
-            }
+            error = "Mức so sánh không hợp lệ.";
+            return false;
+        }
+
+        if (!TryInt(GridColumnsText, out var cols) || cols < 1 || cols > 20)
+        {
+            error = "Số cột phải từ 1 đến 20.";
+            return false;
+        }
+
+        if (!TryInt(GridRowsText, out var gridRows) || gridRows < 1 || gridRows > 20)
+        {
+            error = "Số hàng phải từ 1 đến 20.";
+            return false;
         }
 
         if (!TryDouble(CellGapXText, out var gapX) || gapX < 0
             || !TryDouble(CellGapYText, out var gapY) || gapY < 0)
         {
-            error = "Đệm lưới không hợp lệ.";
+            error = "Cách cột/hàng không hợp lệ.";
             return false;
         }
 
         if (!TryDouble(LabelWidthText, out var labelW) || labelW < 40)
         {
             error = "Rộng đầu bảng phải ≥ 40.";
+            return false;
+        }
+
+        if (!TryDouble(TextHeightText, out var textH) || textH <= 0)
+        {
+            error = "Cao chữ chung phải > 0.";
+            return false;
+        }
+
+        if (!TryDouble(MinGroundHeightText, out var minGround) || minGround < 10)
+        {
+            error = "Cao đất tối thiểu phải ≥ 10.";
+            return false;
+        }
+
+        if (!TryDouble(FlagHeightText, out var flagH) || flagH < 1)
+        {
+            error = "Chiều cao đầu cờ phải ≥ 1.";
+            return false;
+        }
+
+        if (!TryDouble(FlagScaleText, out var flagScale) || flagScale <= 0)
+        {
+            error = "Tỷ lệ đầu cờ phải > 0.";
             return false;
         }
 
@@ -400,13 +484,19 @@ public sealed class DrawCrossSectionViewModel : INotifyPropertyChanged
             SampleStepM = step,
             VerticalScale = vs,
             HorizontalScale = hs,
-            AutoDatum = AutoDatum,
-            Datum = AutoDatum ? double.NaN : datum,
-            GridSize = _gridSize,
+            AutoDatum = false,
+            Datum = datum,
+            GridColumns = cols,
+            GridRows = gridRows,
+            FillByRow = FillByRow,
             CellGapX = gapX,
             CellGapY = gapY,
-            TextHeight = 12,
+            TextHeight = textH,
+            MinGroundHeight = minGround,
             LabelWidth = labelW,
+            DrawFlag = DrawFlag,
+            FlagHeight = flagH,
+            FlagScale = flagScale,
             Rows = bandRows
         });
         return true;
@@ -430,26 +520,19 @@ public sealed class DrawCrossSectionViewModel : INotifyPropertyChanged
             Rows[i].Stt = i + 1;
     }
 
-    private void SetGrid(int size)
+    private void UpdateOptionsSummary()
     {
-        _gridSize = size;
-        OnPropertyChanged(nameof(Grid1));
-        OnPropertyChanged(nameof(Grid2));
-        OnPropertyChanged(nameof(Grid4));
-        UpdateHint();
+        var flag = DrawFlag ? "Đầu cờ " + FlagHeightText : "Không đầu cờ";
+        var dir = FillByRow ? "theo hàng" : "theo cột";
+        OptionsSummary = flag
+            + " · Cách " + CellGapXText + "×" + CellGapYText
+            + " · chữ " + TextHeightText
+            + " · nhãn " + LabelWidthText
+            + " · " + dir;
     }
 
-    private void UpdateHint()
-    {
-        var n = 0;
-        if (SelectedRouteIndex >= 0 && SelectedRouteIndex < Routes.Count)
-            n = Routes[SelectedRouteIndex].Stations?.Count ?? 0;
-        var perPage = _gridSize * _gridSize;
-        var pages = n == 0 ? 0 : (int)Math.Ceiling(n / (double)perPage);
-        Hint = n == 0
-            ? "Tuyến chưa có cọc."
-            : $"{n} cọc → lưới {_gridSize}×{_gridSize} ({perPage}/trang), khoảng {pages} trang trên Model.";
-    }
+    private static string F(double value) =>
+        value.ToString("0.##", CultureInfo.InvariantCulture);
 
     private static bool TryDouble(string? text, out double value) =>
         double.TryParse((text ?? "").Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value);

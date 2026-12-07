@@ -1,7 +1,7 @@
 {
   "command": "VEMCN",
-  "title": "Vẽ mặt cắt ngang tự nhiên phiên bản sau 1.8.26",
-  "version": "sau-1.8.26",
+  "title": "Vẽ mặt cắt ngang tự nhiên phiên bản 1.8.27",
+  "version": "1.8.27",
   "scenes": [
     { "id": "01-mo-dau", "say": "Vẽ mặt cắt ngang tự nhiên trên Model." },
     { "id": "02-hop", "say": "Gõ VEMCN, chỉnh bề rộng, tỷ lệ, lưới hai nhân hai và đầu bảng." },

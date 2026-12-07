@@ -1,0 +1,10 @@
+{
+  "command": "XOATN",
+  "version": "1.8.27",
+  "title": "Xóa mặt cắt ngang phiên bản 1.8.27",
+  "scenes": [
+    { "id": "01-mo", "say": "Bản vẽ đã có mặt cắt ngang." },
+    { "id": "02-xoa", "say": "Gõ XOATN, chọn bản rồi xác nhận xóa." },
+    { "id": "03-ket", "say": "Hình và mục trắc ngang đã xóa." }
+  ]
+}

@@ -96,6 +96,7 @@ internal sealed class PaletteViewModel : ObservableObject
         TreeNodes.Add(Terrain(document));
         TreeNodes.Add(Route(document));
         TreeNodes.Add(Profile(document));
+        TreeNodes.Add(CrossSection(document));
         LinkGuides(TreeNodes, connectUp: false);
     }
 
@@ -298,6 +299,48 @@ internal sealed class PaletteViewModel : ObservableObject
             child.Actions.Add(new NodeAction("Vẽ mặt cắt dọc...", PaletteCommands.Run("VEMCD")));
             child.Actions.Add(new NodeAction("Rải khung mặt cắt...", PaletteCommands.Run("RAIMCD")));
             child.Actions.Add(new NodeAction("Xóa mặt cắt...", PaletteCommands.ForProfile("XOAMCD", profile.Id)));
+            node.Children.Add(child);
+        }
+
+        return node;
+    }
+
+    private static TreeNodeViewModel CrossSection(Document? document)
+    {
+        List<iSurvey.Modules.CrossSection.CrossSectionRecord> items;
+        try
+        {
+            items = document is null
+                ? new List<iSurvey.Modules.CrossSection.CrossSectionRecord>()
+                : iSurvey.Modules.CrossSection.CrossSectionStore.Load(document.Database);
+        }
+        catch
+        {
+            items = new List<iSurvey.Modules.CrossSection.CrossSectionRecord>();
+        }
+
+        var node = new TreeNodeViewModel(
+            "Trắc ngang",
+            "Phải chuột để tạo...",
+            items.Count == 0
+                ? "Chưa có mặt cắt ngang. Vẽ bằng VEMCN."
+                : items.Count + " mặt cắt ngang.",
+            "CrossSection");
+        node.Actions.Add(new NodeAction("Vẽ mặt cắt ngang...", PaletteCommands.Run("VEMCN")));
+        if (items.Count > 0)
+        {
+            node.Actions.Add(new NodeAction("Sửa mặt cắt ngang...", PaletteCommands.Run("SUATN")));
+            node.Actions.Add(new NodeAction("Xóa mặt cắt ngang...", PaletteCommands.Run("XOATN")));
+        }
+
+        foreach (var item in items)
+        {
+            var child = new TreeNodeViewModel(item.Name, "", item.Summary(), "CrossSection")
+            {
+                Tag = item.Id
+            };
+            child.Actions.Add(new NodeAction("Sửa mặt cắt ngang...", PaletteCommands.ForCrossSection("SUATN", item.Id)));
+            child.Actions.Add(new NodeAction("Xóa mặt cắt ngang...", PaletteCommands.ForCrossSection("XOATN", item.Id)));
             node.Children.Add(child);
         }
 

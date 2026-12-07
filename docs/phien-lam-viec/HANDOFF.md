@@ -5,6 +5,33 @@
 
 ---
 
+## 2026-12-07 — SUATN / XOATN / VEMCN hoàn thiện (1.8.27)
+
+**Máy / ngữ cảnh:** Cursor — máy văn phòng. Cuối phiên đầy đủ. **Bump 1.8.27.**
+
+### Đã làm
+
+- **VEMCN**: đầu bảng số liệu thưa; hoa thị ADS (`tim.dwg`); MSS cố định ô như VEMCD (không tự viết lại MSS); UI gọn.
+- **SUATN** / **XOATN**: sửa / xóa bản TN; NOD + handle; Ribbon/Menu/Palette.
+- Sửa nhân đôi đầu bảng / Km khi SUATN; đất vẽ lại đúng.
+- Docs: README, CHANGELOG `## 1.8.27`, catalog Excel, kịch bản video `vemcn|suatn|xoatn-1.8.27` (Chưa quay).
+
+### Việc tiếp
+
+- [ ] `publish-release` khi cần đẩy UPD lên máy chủ.
+- [ ] Quay video VEMCN / SUATN / XOATN khi được yêu cầu «làm video».
+- [ ] Thử VEDONGMUC trên dongmuc1 đã XAYMOHINH và Save.
+
+### Câu mở phiên sau
+
+```text
+git pull, đọc handoff đầu. iSurvey 1.8.27: VEMCN/SUATN/XOATN (TN + NOD/handle, hoa thị ADS, MSS cố định ô). Tiếp: publish-release khi cần, hoặc làm video / thử VEDONGMUC.
+```
+
+Lưu trữ ngày: [2026-12-07-suatn-tn.md](./2026-12-07-suatn-tn.md).
+
+---
+
 ## 2026-12-07 — VEMCN mặt cắt ngang tự nhiên (sau 1.8.26, chưa bump)
 
 **Máy / ngữ cảnh:** Cursor — máy văn phòng, AutoCAD 2023 (DWG test Temp). Cuối phiên đầy đủ. **Không bump.** Gói UPD vẫn 1.8.26.

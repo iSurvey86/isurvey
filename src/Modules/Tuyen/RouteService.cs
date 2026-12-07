@@ -4,6 +4,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using AcadColor = Autodesk.AutoCAD.Colors.Color;
 using ColorMethod = Autodesk.AutoCAD.Colors.ColorMethod;
+using iSurvey.Modules.CrossSection;
 using iSurvey.Modules.Profile;
 using iSurvey.Modules.Terrain;
 using iSurvey.UI;
@@ -405,6 +406,18 @@ public static class RouteService
             profiles = new List<ProfileRecord>();
         }
 
+        List<CrossSectionRecord> crossSections;
+        try
+        {
+            crossSections = CrossSectionStore.Load(doc.Database)
+                .Where(c => string.Equals(c.RouteId, route.Id, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+        catch
+        {
+            crossSections = new List<CrossSectionRecord>();
+        }
+
         using (doc.LockDocument())
         {
             foreach (var profile in profiles)
@@ -417,6 +430,19 @@ public static class RouteService
                 catch
                 {
                     // bỏ qua MCD hỏng
+                }
+            }
+
+            foreach (var xs in crossSections)
+            {
+                try
+                {
+                    CrossSectionDrawService.EraseHandles(doc, xs.EntityHandles, lockDocument: false);
+                    CrossSectionStore.Remove(doc.Database, xs.Id);
+                }
+                catch
+                {
+                    // bỏ qua TN hỏng
                 }
             }
 

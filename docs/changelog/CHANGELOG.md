@@ -1,12 +1,16 @@
-# Changelog — iSurvey
+﻿# Changelog — iSurvey
 
-## Chưa phát hành (sau 1.8.26)
+## 1.8.27 — 2026-12-07
 
-Chưa bump. Gói UPD trên máy chủ vẫn là 1.8.26.
+Bump phiên bản. Gói UPD trên máy chủ vẫn cần `publish-release` riêng nếu phát hành.
 
 ### Mặt cắt ngang tự nhiên
 
-- **VEMCN** / **ISURVEY_CROSSSECTION_DRAW**: vẽ mặt cắt ngang tự nhiên trên Model theo bố cục ADS. Mỗi ô: **cọc/Km + hoa thị** phía trên, đường đất + thước Z giữa, **đầu bảng** dưới (mặc định Độ cao tự nhiên cao 70 / Khoảng cách lẻ cao 50, chữ 12; thêm·bớt·sửa cao hàng giống VEMCD). Đệm ô mặc định 50×40. Lấy mẫu vuông góc tim từ TIN. Layer `iSurvey_TN_*`.
+- **VEMCN** / **ISURVEY_CROSSSECTION_DRAW**: vẽ mặt cắt ngang tự nhiên trên Model. Mỗi ô: **hoa thị giữa trục** (hình ADS từ `tim.dwg`) + cọc/Km phía trên; đất + thước Z; **đầu bảng** số liệu thưa (biên/tim/điểm gãy). Bố trí Số cột×Số hàng; ±trái/phải. Lưu NOD `ISURVEY_CROSSSECTION` + handle entity. Layer `iSurvey_TN_*`.
+- **SUATN** / **ISURVEY_CROSSSECTION_UPDATE**: sửa / cập nhật bản TN (xóa handle cũ → vẽ lại cùng điểm chèn; tùy Đổi vị trí).
+- **XOATN** / **ISURVEY_CROSSSECTION_REMOVE**: xóa hình TN + bản ghi NOD.
+- MSS: giống VEMCD — ô lưới cố định theo Cao độ Min; không tự viết lại MSS khi đất sát sàn; cảnh báo khi gần sàn.
+- Sửa lỗi nhân đôi đầu bảng / tiêu đề Km khi SUATN (Normalize + CloneOptions).
 
 ### VEMCD (đầu bảng)
 

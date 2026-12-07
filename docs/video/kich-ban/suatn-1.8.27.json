@@ -1,0 +1,10 @@
+{
+  "command": "SUATN",
+  "version": "1.8.27",
+  "title": "Sửa mặt cắt ngang phiên bản 1.8.27",
+  "scenes": [
+    { "id": "01-mo", "say": "Bản vẽ đã có mặt cắt ngang từ VEMCN." },
+    { "id": "02-sua", "say": "Gõ SUATN, chỉnh mức so sánh hoặc bố trí, rồi Cập nhật." },
+    { "id": "03-ket", "say": "Khối trắc ngang được vẽ lại; hoa thị giữa trục, số liệu đầu bảng thưa." }
+  ]
+}

@@ -1,4 +1,5 @@
 using Autodesk.AutoCAD.ApplicationServices;
+using iSurvey.Modules.CrossSection;
 using iSurvey.Modules.Profile;
 using iSurvey.Modules.Terrain;
 using iSurvey.Modules.Tuyen;
@@ -39,6 +40,12 @@ internal static class PaletteCommands
     public static RelayCommand ForProfile(string command, string? profileId) => new(() =>
     {
         ProfileContext.ProfileId = profileId;
+        Send(command);
+    });
+
+    public static RelayCommand ForCrossSection(string command, string? crossSectionId) => new(() =>
+    {
+        CrossSectionContext.CrossSectionId = crossSectionId;
         Send(command);
     });
 

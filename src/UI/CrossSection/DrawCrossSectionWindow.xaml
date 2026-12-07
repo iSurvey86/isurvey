@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="iSurvey — Vẽ Mặt Cắt Ngang Tự Nhiên"
         SizeToContent="WidthAndHeight"
-        MinWidth="760" MinHeight="480"
+        MinWidth="760" MinHeight="520"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="False" FontFamily="Segoe UI" FontSize="12"
@@ -22,6 +22,12 @@
                 <Setter Property="Foreground" Value="#374151"/>
                 <Setter Property="VerticalAlignment" Value="Center"/>
                 <Setter Property="Margin" Value="0,0,8,0"/>
+            </Style>
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#64748B"/>
+                <Setter Property="FontSize" Value="11.5"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="Margin" Value="0,2,0,10"/>
             </Style>
             <Style TargetType="TextBox">
                 <Setter Property="Padding" Value="4,3"/>
@@ -68,8 +74,8 @@
                 <Setter Property="BorderBrush" Value="#E2E8F0"/>
                 <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="RowHeight" Value="34"/>
-                <Setter Property="MinHeight" Value="120"/>
-                <Setter Property="MaxHeight" Value="220"/>
+                <Setter Property="MinHeight" Value="140"/>
+                <Setter Property="MaxHeight" Value="260"/>
                 <Setter Property="CellStyle" Value="{StaticResource BandCell}"/>
             </Style>
         </ResourceDictionary>
@@ -79,7 +85,7 @@
         <DockPanel>
             <Border DockPanel.Dock="Top" Background="#1D4ED8" CornerRadius="10,10,0,0" Padding="14,10">
                 <Grid>
-                    <TextBlock Text="Vẽ mặt cắt ngang tự nhiên" Foreground="White" FontSize="15" FontWeight="SemiBold"
+                    <TextBlock x:Name="TitleText" Text="Vẽ mặt cắt ngang tự nhiên" Foreground="White" FontSize="15" FontWeight="SemiBold"
                                VerticalAlignment="Center"/>
                     <Button Content="✕" HorizontalAlignment="Right" Click="Close_Click"
                             Background="Transparent" BorderThickness="0" Foreground="White" FontSize="14"
@@ -89,166 +95,219 @@
 
             <Border DockPanel.Dock="Bottom" Padding="14,10" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0">
                 <DockPanel>
-                    <TextBlock Text="{Binding Hint}" Foreground="#64748B" VerticalAlignment="Center"
-                               TextWrapping="Wrap" Margin="0,0,12,0"/>
+                    <CheckBox x:Name="RelocateCheck" Content="Đổi vị trí chèn" VerticalAlignment="Center"
+                              IsChecked="{Binding Relocate}" Margin="0,0,12,0" Visibility="Collapsed"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Content="Hủy bỏ" Style="{StaticResource FooterBtn}" Margin="0,0,8,0" Click="Cancel_Click"/>
                         <Button Content="Lưu thiết lập" Style="{StaticResource FooterBtn}" Margin="0,0,8,0" Click="Save_Click"/>
-                        <Button Content="Vẽ mặt cắt ngang" Style="{StaticResource FooterPrimary}" Click="Draw_Click" IsDefault="True"/>
+                        <Button x:Name="PrimaryButton" Content="Vẽ mặt cắt ngang" Style="{StaticResource FooterPrimary}"
+                                Click="Draw_Click" IsDefault="True"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,14">
-                <Grid Width="720">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="300"/>
-                        <ColumnDefinition Width="16"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16,14,16,8">
+                <StackPanel Width="720">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="NGUỒN" Style="{StaticResource Sec}"/>
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Tuyến" Style="{StaticResource Lbl}"/>
-                            <ComboBox Grid.Column="1" ItemsSource="{Binding RouteNames}"
-                                      SelectedIndex="{Binding SelectedRouteIndex}"/>
-                        </Grid>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="NGUỒN" Style="{StaticResource Sec}"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="118"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Tuyến" Style="{StaticResource Lbl}"/>
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding RouteNames}"
+                                          SelectedIndex="{Binding SelectedRouteIndex}"/>
+                            </Grid>
 
-                        <TextBlock Text="LÁT CẮT" Style="{StaticResource Sec}"/>
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="8"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="8"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="Trái (m)" Style="{StaticResource Lbl}"/>
-                            <TextBox Grid.Column="1" Text="{Binding LeftWidthText, UpdateSourceTrigger=PropertyChanged}"/>
-                            <TextBlock Grid.Row="2" Text="Phải (m)" Style="{StaticResource Lbl}"/>
-                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding RightWidthText, UpdateSourceTrigger=PropertyChanged}"/>
-                            <TextBlock Grid.Row="4" Text="Bước mẫu" Style="{StaticResource Lbl}"/>
-                            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding SampleStepText, UpdateSourceTrigger=PropertyChanged}"/>
-                        </Grid>
+                            <TextBlock Text="PHẠM VI LẤY MẪU" Style="{StaticResource Sec}"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="118"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="8"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="8"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Bề rộng trái (m)" Style="{StaticResource Lbl}"/>
+                                <TextBox Grid.Column="1" Text="{Binding LeftWidthText, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Grid.Row="2" Text="Bề rộng phải (m)" Style="{StaticResource Lbl}"/>
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding RightWidthText, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Grid.Row="4" Text="Bước mẫu (m)" Style="{StaticResource Lbl}"/>
+                                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding SampleStepText, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
 
-                        <TextBlock Text="TỶ LỆ &amp; MSS" Style="{StaticResource Sec}"/>
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="8"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="8"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="8"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="Tỷ lệ V" Style="{StaticResource Lbl}"/>
-                            <TextBox Grid.Column="1" Text="{Binding VerticalScaleText, UpdateSourceTrigger=PropertyChanged}"/>
-                            <TextBlock Grid.Row="2" Text="Tỷ lệ H" Style="{StaticResource Lbl}"/>
-                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding HorizontalScaleText, UpdateSourceTrigger=PropertyChanged}"/>
-                            <CheckBox Grid.Row="4" Grid.ColumnSpan="2" Content="Tự gợi ý MSS từng lát"
-                                      IsChecked="{Binding AutoDatum}" VerticalAlignment="Center"/>
-                            <TextBlock Grid.Row="6" Text="MSS" Style="{StaticResource Lbl}" IsEnabled="{Binding DatumEnabled}"/>
-                            <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding DatumText, UpdateSourceTrigger=PropertyChanged}"
-                                     IsEnabled="{Binding DatumEnabled}"/>
-                        </Grid>
+                            <TextBlock Text="TỶ LỆ &amp; MSS" Style="{StaticResource Sec}"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="118"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="8"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="8"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Tỷ lệ đứng" Style="{StaticResource Lbl}"/>
+                                <TextBox Grid.Column="1" Text="{Binding VerticalScaleText, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Grid.Row="2" Text="Tỷ lệ ngang" Style="{StaticResource Lbl}"/>
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding HorizontalScaleText, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Grid.Row="4" Text="Mức so sánh" Style="{StaticResource Lbl}"/>
+                                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding DatumText, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
 
-                        <TextBlock Text="LƯỚI MODEL" Style="{StaticResource Sec}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                            <RadioButton Content="1×1" IsChecked="{Binding Grid1}" Margin="0,0,12,0"/>
-                            <RadioButton Content="2×2" IsChecked="{Binding Grid2}" Margin="0,0,12,0"/>
-                            <RadioButton Content="4×4" IsChecked="{Binding Grid4}"/>
+                            <TextBlock Text="BỐ TRÍ MODEL" Style="{StaticResource Sec}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="118"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="8"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Số cột" Style="{StaticResource Lbl}"/>
+                                <TextBox Grid.Column="1" Text="{Binding GridColumnsText, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Grid.Row="2" Text="Số hàng" Style="{StaticResource Lbl}"/>
+                                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding GridRowsText, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
                         </StackPanel>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="100"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="8"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="Đệm ngang" Style="{StaticResource Lbl}"/>
-                            <TextBox Grid.Column="1" Text="{Binding CellGapXText, UpdateSourceTrigger=PropertyChanged}"/>
-                            <TextBlock Grid.Row="2" Text="Đệm đứng" Style="{StaticResource Lbl}"/>
-                            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding CellGapYText, UpdateSourceTrigger=PropertyChanged}"/>
-                        </Grid>
-                    </StackPanel>
 
-                    <Border Grid.Column="1" Width="1" Background="#E5E7EB" Margin="0,2"/>
+                        <Border Grid.Column="1" Width="1" Background="#E5E7EB" Margin="0,2"/>
 
-                    <StackPanel Grid.Column="2">
-                        <DockPanel Margin="0,0,0,8" LastChildFill="True">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Button Content="+" Style="{StaticResource TinyBtn}" Click="AddRow_Click" Margin="0,0,4,0" ToolTip="Thêm hàng"/>
-                                <Button Content="−" Style="{StaticResource TinyBtn}" Click="RemoveRow_Click" ToolTip="Xóa hàng"/>
+                        <StackPanel Grid.Column="2">
+                            <DockPanel Margin="0,0,0,8" LastChildFill="True">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="+" Style="{StaticResource TinyBtn}" Click="AddRow_Click" Margin="0,0,4,0" ToolTip="Thêm hàng"/>
+                                    <Button Content="−" Style="{StaticResource TinyBtn}" Click="RemoveRow_Click" ToolTip="Xóa hàng"/>
+                                </StackPanel>
+                                <TextBlock Text="ĐẦU BẢNG" Style="{StaticResource Sec}" Margin="0" VerticalAlignment="Center"/>
+                            </DockPanel>
+
+                            <DataGrid Style="{StaticResource BandGrid}"
+                                      ItemsSource="{Binding Rows}"
+                                      SelectedItem="{Binding SelectedRow, Mode=TwoWay}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="STT" Binding="{Binding Stt}" Width="40" IsReadOnly="True"
+                                                        EditingElementStyle="{StaticResource BandCellEdit}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource BandCellText}">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Nội dung" Binding="{Binding Label, UpdateSourceTrigger=PropertyChanged}"
+                                                        Width="*" MinWidth="110"
+                                                        ElementStyle="{StaticResource BandCellText}"
+                                                        EditingElementStyle="{StaticResource BandCellEdit}"/>
+                                    <DataGridTextColumn Header="Cao chữ" Binding="{Binding TextHeight, UpdateSourceTrigger=PropertyChanged}"
+                                                        Width="68" EditingElementStyle="{StaticResource BandCellEdit}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource BandCellText}">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Cao hàng" Binding="{Binding RowHeight, UpdateSourceTrigger=PropertyChanged}"
+                                                        Width="68" EditingElementStyle="{StaticResource BandCellEdit}">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource BandCellText}">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Margin="0,8,0,0" Background="White">
+                        <StackPanel>
+                            <Button x:Name="BtnToggleOptions" Click="BtnToggleOptions_Click"
+                                    Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                    HorizontalContentAlignment="Stretch" Padding="12,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="OptionsArrow" Text="▸" FontSize="12" VerticalAlignment="Center"
+                                               Foreground="#6B7280" Margin="0,0,8,0"/>
+                                    <TextBlock Grid.Column="1" Text="Tùy chọn" FontWeight="SemiBold"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="OptionsSummary" Grid.Column="2"
+                                               Text="{Binding OptionsSummary}" Foreground="#6B7280" FontSize="11.5"
+                                               VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </Button>
+                            <StackPanel x:Name="OptionsPanel" Visibility="Collapsed" Margin="12,0,12,12">
+                                <TextBlock Text="ĐẦU CỜ" Style="{StaticResource Sec}" Margin="0,4,0,8"/>
+                                <CheckBox Content="Vẽ đầu cờ" IsChecked="{Binding DrawFlag}" Margin="0,0,0,8"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="118"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="118"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Chiều cao" Style="{StaticResource Lbl}"/>
+                                    <TextBox Grid.Column="1" Text="{Binding FlagHeightText, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Grid.Column="3" Text="Tỷ lệ đầu cờ" Style="{StaticResource Lbl}"/>
+                                    <TextBox Grid.Column="4" Text="{Binding FlagScaleText, UpdateSourceTrigger=PropertyChanged}"/>
+                                </Grid>
+
+                                <TextBlock Text="BỐ TRÍ NÂNG CAO" Style="{StaticResource Sec}"/>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="118"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="118"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="8"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="8"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="Cách cột" Style="{StaticResource Lbl}"/>
+                                    <TextBox Grid.Column="1" Text="{Binding CellGapXText, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Grid.Column="3" Text="Cách hàng" Style="{StaticResource Lbl}"/>
+                                    <TextBox Grid.Column="4" Text="{Binding CellGapYText, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Grid.Row="2" Text="Cao chữ chung" Style="{StaticResource Lbl}"/>
+                                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding TextHeightText, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="3" Text="Rộng đầu bảng" Style="{StaticResource Lbl}"/>
+                                    <TextBox Grid.Row="2" Grid.Column="4" Text="{Binding LabelWidthText, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <TextBlock Grid.Row="4" Text="Cao đất tối thiểu" Style="{StaticResource Lbl}"/>
+                                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding MinGroundHeightText, UpdateSourceTrigger=PropertyChanged}"/>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Hướng xếp" Style="{StaticResource Lbl}" Margin="0,0,12,0"/>
+                                    <RadioButton Content="Theo hàng (trái→phải)" IsChecked="{Binding FillByRow}" Margin="0,0,16,0"/>
+                                    <RadioButton Content="Theo cột (trên→dưới)" IsChecked="{Binding FillByColumn}"/>
+                                </StackPanel>
                             </StackPanel>
-                            <TextBlock Text="ĐẦU BẢNG" Style="{StaticResource Sec}" Margin="0" VerticalAlignment="Center"/>
-                        </DockPanel>
-
-                        <Grid Margin="0,0,0,8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="72"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Rộng đầu bảng" Style="{StaticResource Lbl}"/>
-                            <TextBox Grid.Column="1" Text="{Binding LabelWidthText, UpdateSourceTrigger=PropertyChanged}"/>
-                        </Grid>
-
-                        <DataGrid Style="{StaticResource BandGrid}"
-                                  ItemsSource="{Binding Rows}"
-                                  SelectedItem="{Binding SelectedRow, Mode=TwoWay}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="STT" Binding="{Binding Stt}" Width="40" IsReadOnly="True"
-                                                    EditingElementStyle="{StaticResource BandCellEdit}">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BandCellText}">
-                                            <Setter Property="HorizontalAlignment" Value="Center"/>
-                                        </Style>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                                <DataGridTextColumn Header="Nội dung" Binding="{Binding Label, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="*" MinWidth="140"
-                                                    ElementStyle="{StaticResource BandCellText}"
-                                                    EditingElementStyle="{StaticResource BandCellEdit}"
-                                                    ToolTipService.ToolTip="Chỉ đổi nhãn in — loại số liệu (cao_do, le…) giữ theo mẫu"/>
-                                <DataGridTextColumn Header="Cao chữ" Binding="{Binding TextHeight, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="72" EditingElementStyle="{StaticResource BandCellEdit}">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BandCellText}">
-                                            <Setter Property="HorizontalAlignment" Value="Center"/>
-                                        </Style>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                                <DataGridTextColumn Header="Cao hàng" Binding="{Binding RowHeight, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="72" EditingElementStyle="{StaticResource BandCellEdit}">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock" BasedOn="{StaticResource BandCellText}">
-                                            <Setter Property="HorizontalAlignment" Value="Center"/>
-                                        </Style>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
-
-                        <TextBlock Margin="0,10,0,0" Foreground="#64748B" TextWrapping="Wrap"
-                                   Text="Mỗi ô: cọc/Km + hoa thị trên; đường đất giữa; đầu bảng dưới. Đệm ô đủ để không chồng chữ."/>
-                    </StackPanel>
-                </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </ScrollViewer>
         </DockPanel>
     </Border>
