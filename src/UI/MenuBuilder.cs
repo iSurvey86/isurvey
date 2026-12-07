@@ -306,6 +306,7 @@ public static class MenuBuilder
             new("Cắt Bình Đồ", "CATBD"),
             new("Rải Khung Theo Tuyến", "RAIKHUNG"),
             new("Vẽ Mặt Cắt Dọc", "VEMCD"),
+            new("Vẽ Mặt Cắt Ngang", "VEMCN"),
             new("Rải Khung Mặt Cắt", "RAIMCD"),
             new("Thiết Lập Tỉ Lệ Khung", "TILEKHUNG"),
             new("Bảo Vệ Layer Khung", "KHOAKHUNG")

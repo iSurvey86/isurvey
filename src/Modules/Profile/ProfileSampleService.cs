@@ -91,6 +91,16 @@ internal static class ProfileSampleService
             }
         }
 
+        // TIN một lần + chỉ mục Z (tránh LoadTinTriangles / IntersectWith mỗi điểm).
+        List<TinTriangle>? tin = null;
+        TinElevationIndex? elevIndex = null;
+        if (terrain is not null)
+        {
+            tin = TerrainService.LoadTinTriangles(doc, terrain);
+            if (tin.Count > 0)
+                elevIndex = TinElevationIndex.Build(tin);
+        }
+
         Curve? curve = null;
         using (var tr = doc.TransactionManager.StartTransaction())
         {
@@ -116,22 +126,22 @@ internal static class ProfileSampleService
                     }
                 }
 
-                if (terrain is not null)
-                    AddTinEdgeCrossings(tr, curve, route, terrain, Upsert);
+                if (tin is { Count: > 0 })
+                    AddTinEdgeCrossings(curve, route, tin, Upsert);
             }
 
             tr.Commit();
         }
 
-        // Gán Z từ TIN / Face cho điểm chưa có Z.
-        if (terrain is not null)
+        // Gán Z từ chỉ mục TIN (O(1) / điểm) — không quét lại Face từng lần.
+        if (elevIndex is not null)
         {
             foreach (var key in map.Keys.ToList())
             {
                 var p = map[key];
                 if (p.HasZ)
                     continue;
-                if (TerrainService.TryQuery(doc, terrain, p.X, p.Y, out var z))
+                if (TerrainService.TryQuery(elevIndex, p.X, p.Y, out var z))
                 {
                     map[key] = new SamplePoint
                     {
@@ -157,45 +167,64 @@ internal static class ProfileSampleService
         return list;
     }
 
+    /// <summary>
+    /// Chỉ xét cạnh TIN gần bao tuyến (tránh IntersectWith trên mọi Face — đơ bản vẽ lớn).
+    /// </summary>
     private static void AddTinEdgeCrossings(
-        Transaction tr,
         Curve curve,
         RouteRecord route,
-        TerrainRecord terrain,
+        IReadOnlyList<TinTriangle> triangles,
         Action<double, double, double, double, bool, bool, string> upsert)
     {
-        var triangles = terrain.Triangles();
-        if (triangles.Count == 0)
+        Extents3d ext;
+        try
         {
-            // Thử Face trên bản vẽ.
-            var space = (BlockTableRecord)tr.GetObject(curve.Database.CurrentSpaceId, OpenMode.ForRead);
-            foreach (ObjectId id in space)
-            {
-                if (tr.GetObject(id, OpenMode.ForRead) is not Face face || face.IsErased)
-                    continue;
-                var a = face.GetVertexAt(0);
-                var b = face.GetVertexAt(1);
-                var c = face.GetVertexAt(2);
-                ConsiderEdge(curve, route, a, b, upsert);
-                ConsiderEdge(curve, route, b, c, upsert);
-                ConsiderEdge(curve, route, c, a, upsert);
-            }
-
+            ext = curve.GeometricExtents;
+        }
+        catch
+        {
             return;
         }
 
+        const double pad = 2.0;
+        var minX = ext.MinPoint.X - pad;
+        var maxX = ext.MaxPoint.X + pad;
+        var minY = ext.MinPoint.Y - pad;
+        var maxY = ext.MaxPoint.Y + pad;
+
         foreach (var tri in triangles)
         {
-            ConsiderEdge(curve, route,
-                new Point3d(tri.A.X, tri.A.Y, tri.A.Z),
-                new Point3d(tri.B.X, tri.B.Y, tri.B.Z), upsert);
-            ConsiderEdge(curve, route,
-                new Point3d(tri.B.X, tri.B.Y, tri.B.Z),
-                new Point3d(tri.C.X, tri.C.Y, tri.C.Z), upsert);
-            ConsiderEdge(curve, route,
-                new Point3d(tri.C.X, tri.C.Y, tri.C.Z),
-                new Point3d(tri.A.X, tri.A.Y, tri.A.Z), upsert);
+            ConsiderEdgeFiltered(curve, route, tri.A, tri.B, minX, maxX, minY, maxY, upsert);
+            ConsiderEdgeFiltered(curve, route, tri.B, tri.C, minX, maxX, minY, maxY, upsert);
+            ConsiderEdgeFiltered(curve, route, tri.C, tri.A, minX, maxX, minY, maxY, upsert);
         }
+    }
+
+    private static void ConsiderEdgeFiltered(
+        Curve curve,
+        RouteRecord route,
+        TinVertex a,
+        TinVertex b,
+        double minX,
+        double maxX,
+        double minY,
+        double maxY,
+        Action<double, double, double, double, bool, bool, string> upsert)
+    {
+        var ax = a.X;
+        var ay = a.Y;
+        var bx = b.X;
+        var by = b.Y;
+        if (Math.Max(ax, bx) < minX || Math.Min(ax, bx) > maxX ||
+            Math.Max(ay, by) < minY || Math.Min(ay, by) > maxY)
+            return;
+
+        ConsiderEdge(
+            curve,
+            route,
+            new Point3d(ax, ay, a.Z),
+            new Point3d(bx, by, b.Z),
+            upsert);
     }
 
     private static void ConsiderEdge(

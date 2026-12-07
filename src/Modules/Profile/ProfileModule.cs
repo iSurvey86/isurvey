@@ -257,8 +257,22 @@ public sealed class ProfileModule
         var existingProfiles = ProfileStore.Load(doc.Database);
         var origin = insert;
         var drawn = 0;
-        foreach (var route in targets)
+        var progress = iSurvey.UI.TaskProgressWindow.ShowNew(
+            "Đang vẽ mặt cắt dọc",
+            $"Chuẩn bị {targets.Count} tuyến…");
+        try
         {
+        for (var ri = 0; ri < targets.Count; ri++)
+        {
+            if (progress.Cancelled)
+            {
+                ed.WriteMessage("\n[iSurvey] Đã hủy vẽ mặt cắt.");
+                break;
+            }
+
+            var route = targets[ri];
+            progress.Report(ri, targets.Count, "Đang lấy mẫu Z / vẽ «" + route.Name + "»…");
+
             ProfileRecord? existing = null;
             foreach (var p in existingProfiles)
             {
@@ -305,6 +319,11 @@ public sealed class ProfileModule
             ed.WriteMessage("\n[iSurvey] Không vẽ được mặt cắt nào.");
         else if (options.DrawMultipleRoutes && drawn > 1)
             ed.WriteMessage("\n[iSurvey] Đã vẽ " + drawn + " mặt cắt (dàn trang Y_min − 50).");
+        }
+        finally
+        {
+            progress.ForceClose();
+        }
     }
 
     private static void RunUpdate(

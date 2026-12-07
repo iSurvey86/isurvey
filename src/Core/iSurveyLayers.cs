@@ -16,4 +16,9 @@ public static class iSurveyLayers
     public const string TdBang = Prefix + "TD_Bang";
     public const string TdChu = Prefix + "TD_Chu";
     public const string TdLuoi = Prefix + "TD_Luoi";
+
+    public const string TnDat = Prefix + "TN_Dat";
+    public const string TnBang = Prefix + "TN_Bang";
+    public const string TnChu = Prefix + "TN_Chu";
+    public const string TnLuoi = Prefix + "TN_Luoi";
 }

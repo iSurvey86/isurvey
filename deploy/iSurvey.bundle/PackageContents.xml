@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <ApplicationPackage SchemaVersion="1.0"
                     AutodeskProduct="AutoCAD"
                     Name="iSurvey"
@@ -104,6 +104,8 @@
         <Command Local="ISURVEY_STATION_LIST" Global="ISURVEY_STATION_LIST" />
         <Command Local="ISURVEY_PROFILE_REMOVE" Global="ISURVEY_PROFILE_REMOVE" />
         <Command Local="XOAMCD" Global="XOAMCD" />
+        <Command Local="ISURVEY_CROSSSECTION_DRAW" Global="ISURVEY_CROSSSECTION_DRAW" />
+        <Command Local="VEMCN" Global="VEMCN" />
         <Command Local="BANGCOC" Global="BANGCOC" />
         <Command Local="ISURVEY_LOGOUT" Global="ISURVEY_LOGOUT" />
         <Command Local="ISURVEY_GENOTP" Global="ISURVEY_GENOTP" />
@@ -210,6 +212,8 @@
         <Command Local="ISURVEY_STATION_LIST" Global="ISURVEY_STATION_LIST" />
         <Command Local="ISURVEY_PROFILE_REMOVE" Global="ISURVEY_PROFILE_REMOVE" />
         <Command Local="XOAMCD" Global="XOAMCD" />
+        <Command Local="ISURVEY_CROSSSECTION_DRAW" Global="ISURVEY_CROSSSECTION_DRAW" />
+        <Command Local="VEMCN" Global="VEMCN" />
         <Command Local="BANGCOC" Global="BANGCOC" />
         <Command Local="ISURVEY_LOGOUT" Global="ISURVEY_LOGOUT" />
         <Command Local="ISURVEY_GENOTP" Global="ISURVEY_GENOTP" />
@@ -316,6 +320,8 @@
         <Command Local="ISURVEY_STATION_LIST" Global="ISURVEY_STATION_LIST" />
         <Command Local="ISURVEY_PROFILE_REMOVE" Global="ISURVEY_PROFILE_REMOVE" />
         <Command Local="XOAMCD" Global="XOAMCD" />
+        <Command Local="ISURVEY_CROSSSECTION_DRAW" Global="ISURVEY_CROSSSECTION_DRAW" />
+        <Command Local="VEMCN" Global="VEMCN" />
         <Command Local="BANGCOC" Global="BANGCOC" />
         <Command Local="ISURVEY_LOGOUT" Global="ISURVEY_LOGOUT" />
         <Command Local="ISURVEY_GENOTP" Global="ISURVEY_GENOTP" />
@@ -327,4 +333,5 @@
     </ComponentEntry>
   </Components>
 </ApplicationPackage>
+
 

@@ -716,7 +716,7 @@ internal static class ProfileDrawService
         _ = bearingDeg;
         return key switch
         {
-            "cao_do" or "z" => st.Z.ToString("0.##", CultureInfo.InvariantCulture),
+            "cao_do" or "z" => st.Z.ToString("0.00", CultureInfo.InvariantCulture),
             // Không ghi 0 tại đầu tuyến (tránh dính số khoảng sau).
             "le" => Math.Abs(le) < 0.05 ? "" : le.ToString("0.##", CultureInfo.InvariantCulture),
             "cong_don" => cong.ToString("0.##", CultureInfo.InvariantCulture),
@@ -747,7 +747,7 @@ internal static class ProfileDrawService
         var peakH = Math.Max(rowHeight * 0.20, Math.Max(0.5, row.TextHeight) * 0.55);
         const double apexDeg = 86.0;
         var halfW = peakH * Math.Tan(apexDeg * 0.5 * Math.PI / 180.0);
-        var th = Math.Max(0.5, row.TextHeight * 0.85);
+        var th = Math.Max(0.5, row.TextHeight);
         var layer = string.IsNullOrWhiteSpace(row.Layer) ? iSurveyLayers.TdBang : row.Layer;
         var color = ResolveRowColor(row);
 
@@ -960,7 +960,7 @@ internal static class ProfileDrawService
             return;
         AddText(tr, space, styleId, layer, colorAci,
             new Point3d(x + textHeight * 0.15, yBottom + rowHeight * 0.5 - textHeight * 0.35, 0),
-            text, textHeight * 0.9, handles);
+            text, textHeight, handles);
     }
 
     private static void WriteVerticalCell(
@@ -970,7 +970,7 @@ internal static class ProfileDrawService
     {
         if (string.IsNullOrWhiteSpace(text))
             return;
-        var th = Math.Max(0.5, textHeight * 0.9);
+        var th = Math.Max(0.5, textHeight);
         var yMid = yBottom + rowHeight * 0.5;
         // Xoay 90° (đọc từ dưới lên): căn giữa sau khi vào DB — Justify trước Append không ăn.
         var dbText = new DBText

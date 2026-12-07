@@ -91,6 +91,10 @@ internal static class ActivityPhrases
         ["DrawAlias"] = "VEMCD (vẽ mặt cắt dọc trên Model)",
         ["ISURVEY_PROFILE_DRAW"] = "VEMCD (vẽ mặt cắt dọc trên Model)",
         ["VEMCD"] = "VEMCD (vẽ mặt cắt dọc trên Model)",
+        ["CrossSectionDrawCommand"] = "VEMCN (vẽ mặt cắt ngang trên Model)",
+        ["CrossSectionDrawAlias"] = "VEMCN (vẽ mặt cắt ngang trên Model)",
+        ["ISURVEY_CROSSSECTION_DRAW"] = "VEMCN (vẽ mặt cắt ngang trên Model)",
+        ["VEMCN"] = "VEMCN (vẽ mặt cắt ngang trên Model)",
 
         ["RoutePlotCommand"] = "INTUYEN (in khung đang chọn hoặc tất cả)",
         ["ISURVEY_ROUTE_PLOT"] = "INTUYEN (in khung đang chọn hoặc tất cả)",

@@ -5,6 +5,32 @@
 
 ---
 
+## 2026-12-07 — VEMCN mặt cắt ngang tự nhiên (sau 1.8.26, chưa bump)
+
+**Máy / ngữ cảnh:** Cursor — máy văn phòng, AutoCAD 2023 (DWG test Temp). Cuối phiên đầy đủ. **Không bump.** Gói UPD vẫn 1.8.26.
+
+### Đã làm
+
+- **VEMCN** / `ISURVEY_CROSSSECTION_DRAW`: mặt cắt ngang tự nhiên trên Model. Lấy mẫu vuông góc tim từ TIN; hộp ±25 / bước / H·V 100 / MSS tự gợi ý; lưới 1×1·2×2·4×4.
+- Bố cục mỗi ô: cọc/Km + hoa thị trên; đất + thước Z giữa; đầu bảng dưới (mặc định cao độ 70 / khoảng cách lẻ 50, chữ 12; thêm·bớt·cao hàng giống VEMCD). Đệm ô 50×40.
+- Layer `iSurvey_TN_*`. Sửa `CommandClass` + JSON `Datum=NaN`. Đã thử hộp và vẽ trên `dongmuc3D_test_vedongmuc.dwg`.
+- VEMCD: hàng Độ cao tự nhiên cao 70, Z `0.00`, chữ bảng 12.
+
+### Việc tiếp
+
+- [ ] Bump / phát hành khi được yêu cầu.
+- [ ] Quay video VEMCN khi được yêu cầu «làm video».
+
+### Câu mở phiên sau
+
+```text
+git pull, đọc handoff đầu. Sau 1.8.26 chưa bump: VEMCN (mặt cắt ngang + đầu bảng/hoa thị), VEMCD cao độ 70. Tiếp: bump khi được yêu cầu, hoặc quay video / tinh chỉnh mật độ chữ bảng TN.
+```
+
+Lưu trữ ngày: [2026-12-07-vemcn.md](./2026-12-07-vemcn.md).
+
+---
+
 ## 2026-12-05 — VEDONGMUC + C2D UI + XOAMO/XOATUYEN/XOAMCD (sau 1.8.26, chưa bump)
 
 **Máy / ngữ cảnh:** Cursor — máy văn phòng, Civil 3D 2026. Cuối phiên đầy đủ. **Không bump.** Gói UPD vẫn 1.8.26.

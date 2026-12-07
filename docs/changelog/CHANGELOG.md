@@ -4,6 +4,14 @@
 
 Chưa bump. Gói UPD trên máy chủ vẫn là 1.8.26.
 
+### Mặt cắt ngang tự nhiên
+
+- **VEMCN** / **ISURVEY_CROSSSECTION_DRAW**: vẽ mặt cắt ngang tự nhiên trên Model theo bố cục ADS. Mỗi ô: **cọc/Km + hoa thị** phía trên, đường đất + thước Z giữa, **đầu bảng** dưới (mặc định Độ cao tự nhiên cao 70 / Khoảng cách lẻ cao 50, chữ 12; thêm·bớt·sửa cao hàng giống VEMCD). Đệm ô mặc định 50×40. Lấy mẫu vuông góc tim từ TIN. Layer `iSurvey_TN_*`.
+
+### VEMCD (đầu bảng)
+
+- Hàng **Độ cao tự nhiên**: cao hàng mặc định 70; số Z luôn hai chữ thập phân (`0.00`); chữ trong bảng dùng đúng cao chữ 12 (bỏ nhân 0.9 / 0.85).
+
 ### Vẽ đường đồng mức từ TIN
 
 - **VEDONGMUC** / **ISURVEY_CONTOUR_DRAW** / **DM** (nút Ribbon «Vẽ Đường Đồng Mức»): cắt đường đồng mức đầu ra từ lưới TIN (Marching Triangles, nối chuỗi, Chaikin tùy chọn). Hộp thoại: bước con, bội số đường cái, màu cái/con, độ dày nét cái/con, làm trơn, thay đường đã vẽ. Lớp `iSurvey_DongMuc_Con` / `iSurvey_DongMuc_Cai`. Khác `GHISODM` (gán cao độ đường đầu vào).

@@ -8,6 +8,7 @@ using iSurvey.Modules.Map;
 using iSurvey.Modules.Plan;
 using iSurvey.Modules.Scan;
 using iSurvey.Modules.Tuyen;
+using iSurvey.Modules.CrossSection;
 using iSurvey.Modules.Ai;
 using iSurvey.Modules.Frame;
 using iSurvey.Modules.Uav;
@@ -36,6 +37,7 @@ using iSurvey.UI;
 [assembly: CommandClass(typeof(iSurvey.Modules.Terrain.TerrainModule))]
 [assembly: CommandClass(typeof(iSurvey.Modules.Tuyen.RouteModule))]
 [assembly: CommandClass(typeof(iSurvey.Modules.Profile.ProfileModule))]
+[assembly: CommandClass(typeof(CrossSectionModule))]
 [assembly: CommandClass(typeof(iSurvey.CommandAliases))]
 #endif
 

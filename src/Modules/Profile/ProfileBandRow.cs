@@ -40,12 +40,13 @@ public sealed class ProfileBandRow
     };
 
     /// <summary>
-    /// Mẫu mặc định Pha 3. Sơ họa 200; các hàng còn lại 50. Màu ByLayer.
+    /// Mẫu mặc định Pha 3. Sơ họa 200; Độ cao tự nhiên 70; các hàng còn lại 50. Màu ByLayer.
     /// </summary>
     public static IReadOnlyList<ProfileBandRow> DefaultRows { get; } =
     [
         new() { Key = "so_hoa", Label = "Sơ họa mặt bằng", Content = "so_hoa", Layer = iSurveyLayers.TdBang, TextStyle = ProfileTextStyles.StyleName, ColorAci = 256, TextHeight = 12, RowHeight = 200 },
-        new() { Key = "cao_do", Label = "Độ cao tự nhiên", Content = "cao_do", Layer = iSurveyLayers.TdChu, TextStyle = ProfileTextStyles.StyleName, ColorAci = 256, TextHeight = 12, RowHeight = 50 },
+        // RowHeight 70: chữ dọc xxxx.xx (cao chữ 12, ~7 ký tự) vừa ô; sơ họa vẫn 200.
+        new() { Key = "cao_do", Label = "Độ cao tự nhiên", Content = "cao_do", Layer = iSurveyLayers.TdChu, TextStyle = ProfileTextStyles.StyleName, ColorAci = 256, TextHeight = 12, RowHeight = 70 },
         new() { Key = "le", Label = "Khoảng cách lẻ", Content = "le", Layer = iSurveyLayers.TdChu, TextStyle = ProfileTextStyles.StyleName, ColorAci = 256, TextHeight = 12, RowHeight = 50 },
         new() { Key = "huong", Label = "Hướng tuyến", Content = "huong", Layer = iSurveyLayers.TdChu, TextStyle = ProfileTextStyles.StyleName, ColorAci = 256, TextHeight = 12, RowHeight = 50 },
         new() { Key = "kc_100", Label = "Khoảng cách 100m", Content = "kc_100", Layer = iSurveyLayers.TdChu, TextStyle = ProfileTextStyles.StyleName, ColorAci = 256, TextHeight = 12, RowHeight = 50 },
